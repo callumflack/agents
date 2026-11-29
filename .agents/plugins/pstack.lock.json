@@ -1,8 +1,8 @@
 {
   "repository": "https://github.com/cursor/plugins",
   "subpath": "pstack",
-  "revision": "0b46ec399d55f2829e88822998f53b84944837d3",
-  "version": "0.15.46",
+  "revision": "4d5593ed7f5d978ab643800443aad3d8c131d289",
+  "version": "0.15.49",
   "install": {
     "cursor": "/add-plugin pstack",
     "codex": {
@@ -38,7 +38,7 @@
     "claude": {
       "pluginId": "pstack@personal",
       "scope": "user",
-      "observedVersion": "0.15.46",
+      "observedVersion": "0.15.49",
       "marketplace": {
         "name": "personal",
         "root": "~/Repos/callumflack/agents",
