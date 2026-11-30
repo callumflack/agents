@@ -112,7 +112,7 @@ if (!checkOnly) {
   run(process.execPath, ["scripts/install-skills-from-lock.js", "--apply"]);
   run("bash", ["scripts/link-home.sh"]);
   run("bash", [join(source, "scripts", "link-skills.sh")]);
-  // The pinned Skills linker predates Pi. Keep using Agents' existing adapter.
+  // Retain the existing Pi adapter as an idempotent compatibility step.
   run(process.execPath, ["scripts/sync-skills.js", `--target=${targets[3]}`]);
 }
 run(process.execPath, ["scripts/install-skills-from-lock.js", "--check"]);

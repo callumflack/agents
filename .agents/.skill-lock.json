@@ -1085,7 +1085,7 @@
         "baseTree": "82367863dec20b463d0c361d0c754c728bed5827",
         "tree": "200665b97d2b7c92ca2102718fff15a298e3f8c1",
         "patchSha256": "bd55c77b7f3d73902bf520b5513b95ace4633f7ba6ee57cfe6c202dbba0fb961",
-        "reason": "Package the portable boundary/cost and proof guidance from OpenClaw commit 71b5563397e95d67ad902f79a717559519010ac8; replace dangling repository-relative references and OpenClaw-only check/review instructions with the owning repository\u2019s procedures and existing task authority."
+        "reason": "Package the portable boundary/cost and proof guidance from OpenClaw commit 71b5563397e95d67ad902f79a717559519010ac8; replace dangling repository-relative references and OpenClaw-only check/review instructions with the owning repository’s procedures and existing task authority."
       }
     },
     "mobile-native": {
@@ -1819,6 +1819,17 @@
       "skillFolderHash": "ba24f1815e225dd90aeeb32e5f1eac8378d667df",
       "installedAt": "2026-11-29T23:18:06.955Z",
       "updatedAt": "2026-11-29T23:18:06.955Z"
+    },
+    "stately": {
+      "source": "statelyai/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/statelyai/skills.git",
+      "commit": "b49ab4603bfe7b3ed5f050e8fb01ac95bdbeef45",
+      "skillPath": "skills/stately/SKILL.md",
+      "skillFolderHash": "3a49daf6602faa69d636b51de2c85d13a4b7ed13",
+      "pluginName": "stately",
+      "installedAt": "2026-11-30T00:13:11.494Z",
+      "updatedAt": "2026-11-30T00:13:11.494Z"
     }
   },
   "dismissed": {
@@ -1830,6 +1841,7 @@
     "codex",
     "cursor",
     "droid",
+    "fx",
     "gemini-cli",
     "github-copilot",
     "kilo",

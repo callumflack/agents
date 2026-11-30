@@ -46,7 +46,7 @@
         "sourcePath": "~/Repos/cursor/plugins/pstack"
       },
       "compatibilitySkill": "pstack-claude",
-      "baselineScope": "Local manual setup. The configured Skills revision does not include pstack-claude; replica setup does not supply that helper.",
+      "baselineScope": "Replica setup supplies the pinned pstack-claude compatibility skill. Native Claude plugin registration and fresh-session discovery remain separate setup checks.",
       "preflight": [
         "claude plugin marketplace list --json",
         "claude plugin list --json",
