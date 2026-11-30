@@ -14,6 +14,7 @@ if (process.argv.length > (checkOnly ? 3 : 2) || !source || !/^[0-9a-f]{40}$/.te
 }
 const agentsHome = join(homedir(), ".agents");
 const payload = join(root, ".agents");
+const claudePstackRule = join(homedir(), ".claude/rules/pstack-models.md");
 const registry = join(agentsHome, "skills");
 const targets = [".codex/skills", ".claude/skills", ".cursor/skills", ".pi/agent/skills"].map((path) => join(homedir(), path));
 const lockPath = join(root, ".agents", ".skill-lock.json");
@@ -47,7 +48,7 @@ function assertPinned() {
 
 // Reject local state before cloning Skills, restoring content or relinking runtimes.
 // Setup owns fixed locations; the standalone linkers/installer support overrides.
-for (const [key, expected] of [["AGENTS_HOME", agentsHome], ["SKILLS_LOCK", lockPath]]) {
+for (const [key, expected] of [["AGENTS_HOME", agentsHome], ["SKILLS_LOCK", lockPath], ["CLAUDE_PSTACK_RULE", claudePstackRule]]) {
   if (process.env[key] && resolve(process.env[key]) !== expected) {
     throw setupError(`setup requires ${key}=${expected}; preserving the overridden location`);
   }
@@ -57,6 +58,9 @@ if (!checkOnly && run("git", ["status", "--porcelain", "--untracked-files=all"],
 }
 if (stat(agentsHome) && (!existsSync(agentsHome) || realpathSync(agentsHome) !== realpathSync(payload))) {
   throw setupError(`preserving existing agent home: ${agentsHome}; reconcile its local skills with ${payload} before changing the link`);
+}
+if (stat(claudePstackRule) && (!stat(claudePstackRule).isSymbolicLink() || readlinkSync(claudePstackRule) !== join(agentsHome, "rules/pstack-models.md"))) {
+  throw setupError(`preserving existing Claude Pstack model policy: ${claudePstackRule}`);
 }
 if (stat(source)) cleanSource();
 run(process.execPath, ["scripts/install-skills-from-lock.js", "--preflight"]);

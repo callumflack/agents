@@ -195,10 +195,9 @@ On this Mac, Claude Code's plugin manager reports `pstack@personal` version
 use `claude plugin marketplace update personal` and
 `claude plugin update pstack@personal --scope user`.
 
-Replica setup supplies the pinned `pstack-claude` compatibility helper.
-Native Claude plugin registration and a fresh Claude Code or T3 Code
-skill-loading check remain separate steps. The Pstack record preserves that
-boundary.
+Claude uses Pstack's own `docs/harness/claude-code.md` for compatibility. Personal model choices and the T3 Sol bridge live in [`.agents/rules/pstack-models.md`](.agents/rules/pstack-models.md), linked by bootstrap to `~/.claude/rules/pstack-models.md`. Edit that source to change the choices; bootstrap preserves a separately owned rule instead of overwriting it. There is no separate public Claude compatibility skill.
+
+Native Claude plugin registration and a fresh Claude Code or T3 Code skill-loading check remain separate steps. The Pstack record preserves that boundary.
 
 The Pstack record currently assigns bare `tdd` and `teach` to
 `mattpocock/skills`; Pstack's variants load as `pstack:tdd` and

@@ -18,7 +18,7 @@ function fixture(t) {
     MISE_CONFIG_DIR: join(home, ".config/mise"), MISE_DATA_DIR: join(home, ".local/share/mise"),
     MISE_STATE_DIR: join(home, ".local/state/mise"), MISE_CACHE_DIR: join(home, ".cache/mise"),
     MISE_TRUSTED_CONFIG_PATHS: root, GIT_OPTIONAL_LOCKS: "0" };
-  for (const key of ["SKILLS_LOCK", "AGENTS_HOME", "MISE_ENV", "MISE_CONFIG_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"]) delete env[key];
+  for (const key of ["SKILLS_LOCK", "AGENTS_HOME", "MISE_ENV", "MISE_CONFIG_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "CLAUDE_PSTACK_RULE"]) delete env[key];
   function git(cwd, ...args) {
     const result = spawnSync("git", args, { cwd, env, encoding: "utf8" });
     assert.equal(result.status, 0, result.stderr);
@@ -72,7 +72,7 @@ function snapshot(f) {
       for (const name of readdirSync(path).sort()) if (name !== ".git") walk(join(path, name));
     } else files[path] = [info.mode, readFileSync(path).toString("base64")];
   }
-  for (const path of [f.root, f.source, join(f.home, ".agents"), join(f.home, ".codex"), join(f.home, "other")]) {
+  for (const path of [f.root, f.source, join(f.home, ".agents"), join(f.home, ".codex"), join(f.home, ".claude"), join(f.home, "other")]) {
     if (existsSync(path) || (() => { try { return lstatSync(path).isSymbolicLink(); } catch { return false; } })()) walk(path);
   }
   for (const path of [f.root, f.source]) {
@@ -104,6 +104,10 @@ const cases = [
   }],
   ["dangling agent home link", /preserving existing agent home/, (f) => {
     rmSync(join(f.home, ".agents")); symlinkSync(join(f.home, "missing"), join(f.home, ".agents"));
+  }],
+  ["independent Claude model policy", /preserving existing Claude Pstack model policy/, (f) => {
+    mkdirSync(join(f.home, ".claude/rules"), { recursive: true });
+    writeFileSync(join(f.home, ".claude/rules/pstack-models.md"), "Keep my model choices\n");
   }],
   ["external skill edited locally", /preserving differing skill/, (f) => writeFileSync(join(f.registry, "external/SKILL.md"), "Local external variant\n")],
   ["external executable mode changed", /preserving differing skill/, (f) => chmodSync(join(f.registry, "external/run.sh"), 0o644)],

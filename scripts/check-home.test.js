@@ -17,6 +17,8 @@ function fixture(t) {
   const companion = join(payload, "references/project-work.md");
   mkdirSync(join(root, "scripts"), { recursive: true });
   mkdirSync(join(payload, "references"), { recursive: true });
+  mkdirSync(join(payload, "rules"), { recursive: true });
+  writeFileSync(join(payload, "rules/pstack-models.md"), "feature, refactoring: sonnet high\n");
   copyFileSync(checker, join(root, "scripts/check-home.sh"));
   symlinkSync(payload, agentsHome);
 
@@ -37,6 +39,8 @@ function fixture(t) {
     env[key] = join(directory, name);
     symlinkSync(join(agentsHome, "AGENTS.md"), env[key]);
   }
+  env.CLAUDE_PSTACK_RULE = join(directory, "pstack-models.md");
+  symlinkSync(join(agentsHome, "rules/pstack-models.md"), env.CLAUDE_PSTACK_RULE);
   env.CURSOR_AGENTS_RULE = join(directory, "cursor.mdc");
   writeFileSync(env.CURSOR_AGENTS_RULE,
     "---\ndescription: Callum global agent instructions (from ~/.agents/AGENTS.md)\nalwaysApply: true\n---\n\n" + instructions);
@@ -44,6 +48,7 @@ function fixture(t) {
   return {
     payload,
     companion,
+    claudeRule: env.CLAUDE_PSTACK_RULE,
     run: () => spawnSync("bash", [join(root, "scripts/check-home.sh")], {
       cwd: root,
       env,
@@ -78,3 +83,20 @@ for (const [source, skill] of [["main instructions", "owner"], ["companion", "te
     assert.ok(result.stderr.includes(`skills/${skill}/SKILL.md`), result.stderr);
   });
 }
+
+test("rejects a missing Claude Pstack model policy source", (t) => {
+  const f = fixture(t);
+  rmSync(join(f.payload, "rules/pstack-models.md"));
+  const result = f.run();
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stderr, /missing Claude Pstack model policy:/);
+});
+
+test("rejects a Claude Pstack model policy linked to another owner", (t) => {
+  const f = fixture(t);
+  rmSync(f.claudeRule);
+  symlinkSync(f.companion, f.claudeRule);
+  const result = f.run();
+  assert.equal(result.status, 1, result.stdout);
+  assert.match(result.stderr, /wrong Claude Pstack model policy target:/);
+});

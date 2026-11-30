@@ -8,6 +8,7 @@ agents_home="${AGENTS_HOME:-$HOME/.agents}"
 payload_dir="$repo_root/.agents"
 codex_agents_file="${CODEX_AGENTS_FILE:-$HOME/.codex/AGENTS.md}"
 claude_agents_file="${CLAUDE_AGENTS_FILE:-$HOME/.claude/CLAUDE.md}"
+claude_pstack_rule="${CLAUDE_PSTACK_RULE:-$HOME/.claude/rules/pstack-models.md}"
 pi_agents_file="${PI_AGENTS_FILE:-$HOME/.pi/agent/AGENTS.md}"
 cursor_agents_rule="${CURSOR_AGENTS_RULE:-$HOME/.cursor/rules/callum-agents.mdc}"
 
@@ -23,6 +24,10 @@ for adapter in "$codex_agents_file" "$claude_agents_file" "$pi_agents_file"; do
   [ -L "$adapter" ] || fail "instruction adapter is not a symlink: $adapter"
   [ "$(readlink "$adapter")" = "$agents_home/AGENTS.md" ] || fail "wrong instruction adapter target: $adapter"
 done
+
+[ -L "$claude_pstack_rule" ] || fail "Claude Pstack model policy is not a symlink: $claude_pstack_rule"
+[ "$(readlink "$claude_pstack_rule")" = "$agents_home/rules/pstack-models.md" ] || fail "wrong Claude Pstack model policy target: $claude_pstack_rule"
+[ -f "$claude_pstack_rule" ] || fail "missing Claude Pstack model policy: $claude_pstack_rule"
 
 [ -f "$cursor_agents_rule" ] || fail "missing generated Cursor rule: $cursor_agents_rule"
 expected_cursor_rule() {

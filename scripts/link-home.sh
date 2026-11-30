@@ -8,6 +8,7 @@ agents_home="${AGENTS_HOME:-$HOME/.agents}"
 payload_dir="$repo_root/.agents"
 codex_agents_file="${CODEX_AGENTS_FILE:-$HOME/.codex/AGENTS.md}"
 claude_agents_file="${CLAUDE_AGENTS_FILE:-$HOME/.claude/CLAUDE.md}"
+claude_pstack_rule="${CLAUDE_PSTACK_RULE:-$HOME/.claude/rules/pstack-models.md}"
 pi_agents_file="${PI_AGENTS_FILE:-$HOME/.pi/agent/AGENTS.md}"
 cursor_agents_rule="${CURSOR_AGENTS_RULE:-$HOME/.cursor/rules/callum-agents.mdc}"
 personal_pstack_plugin="${PSTACK_CODEX_PLUGIN:-$HOME/plugins/pstack}"
@@ -15,6 +16,14 @@ personal_pstack_plugin="${PSTACK_CODEX_PLUGIN:-$HOME/plugins/pstack}"
 if [ ! -d "$payload_dir" ]; then
   echo "error: expected agents payload at: $payload_dir" >&2
   exit 1
+fi
+
+# Preserve a separately owned Claude model policy before changing any links.
+if [ -e "$claude_pstack_rule" ] || [ -L "$claude_pstack_rule" ]; then
+  if [ ! -L "$claude_pstack_rule" ] || [ "$(readlink "$claude_pstack_rule")" != "$agents_home/rules/pstack-models.md" ]; then
+    echo "error: preserving existing Claude Pstack model policy: $claude_pstack_rule" >&2
+    exit 1
+  fi
 fi
 
 if [ -e "$agents_home" ] && [ ! -L "$agents_home" ]; then
@@ -28,6 +37,7 @@ echo "linked: $agents_home -> $payload_dir"
 
 link_instruction_adapter() {
   local target_path="$1"
+  local source_path="${2:-$agents_home/AGENTS.md}"
   local target_dir
   local backup_path
 
@@ -45,12 +55,13 @@ link_instruction_adapter() {
     echo "moved existing instruction file to backup: $backup_path"
   fi
 
-  ln -sfn "$agents_home/AGENTS.md" "$target_path"
-  echo "linked: $target_path -> $agents_home/AGENTS.md"
+  ln -sfn "$source_path" "$target_path"
+  echo "linked: $target_path -> $source_path"
 }
 
 link_instruction_adapter "$codex_agents_file"
 link_instruction_adapter "$claude_agents_file"
+link_instruction_adapter "$claude_pstack_rule" "$agents_home/rules/pstack-models.md"
 link_instruction_adapter "$pi_agents_file"
 
 # Cursor does not load ~/.agents/AGENTS.md. It injects ~/.cursor/rules/*.mdc

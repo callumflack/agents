@@ -1,5 +1,12 @@
 # Worklog
 
+## 2026-11-30 — Prune the public collection
+
+- **Accepted scope:** Callum approved the assessment's pruning: retain accordion-plan, audible-attention and ui-grammar improvements; leave the two model presets and retired social capture; remove public Pstack-Claude, technical capture and Vana replay skills. Consolidate their useful parts into personal Claude configuration, the KB capture playbook and Vana QA runbook. Correct skill claims that grant dependency-install permission.
+- **Delivery:** Publish the scoped Skills and Agents changes, update the Agents Skills pin, and verify current runtime links. Keep KB content local under its Sync owner. Vana's repository requires its normal branch/PR path. Preserve Intent source bytes and its existing heartbeat/plugin retirement.
+
+- **Applied and checked:** Personal Claude model choices and the T3 Sol bridge now have one owner at `.agents/rules/pstack-models.md`, linked at Claude's native rule path. Pstack retains its own compatibility guide and workflows. Bootstrap and replica setup preserve a separately owned rule; the runtime check rejects a missing source or wrong target. The added cases fail against the previous scripts, and all 31 focused runtime/setup tests pass after the repair. Bootstrap, external-content parity, global instructions and all four runtime skill links pass. The Skills pin advances to `423c9b0d962145c5d7b35e3c0cbe4eff5c5bb90d`; full replica setup is the final committed-baseline check.
+
 ## 2026-11-30 — Reconcile and finish both repositories
 
 - **Authority:** Callum explicitly requested fixing all accumulated changes and leaving Skills and Agents clean and synchronized. This supersedes the earlier local-only delivery boundaries for the current accumulated work. Preserve every accepted local file; do not discard work to achieve a clean status.

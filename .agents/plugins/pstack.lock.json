@@ -45,8 +45,7 @@
         "manifest": ".claude-plugin/marketplace.json",
         "sourcePath": "~/Repos/cursor/plugins/pstack"
       },
-      "compatibilitySkill": "pstack-claude",
-      "baselineScope": "Replica setup supplies the pinned pstack-claude compatibility skill. Native Claude plugin registration and fresh-session discovery remain separate setup checks.",
+      "baselineScope": "Replica setup links the Agents-owned personal Claude model policy. Pstack owns Claude compatibility; native plugin registration and fresh-session discovery remain separate checks.",
       "preflight": [
         "claude plugin marketplace list --json",
         "claude plugin list --json",
@@ -54,7 +53,8 @@
       ],
       "verification": [
         "Confirm a fresh Claude Code or T3 Code session exposes the namespaced Pstack skills; plugin-manager listing alone does not establish picker behavior."
-      ]
+      ],
+      "modelPolicy": "~/.claude/rules/pstack-models.md"
     }
   },
   "bareSkillOwners": {
