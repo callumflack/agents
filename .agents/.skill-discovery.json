@@ -155,6 +155,10 @@
     "ast-grep-outline": {
       "source": "ast-grep/agent-skill",
       "reason": "Uninstalled at Callum’s request on 23 November 2026; not in use. Do not automatically reinstall."
+    },
+    "karpathy-guidelines": {
+      "source": "multica-ai/andrej-karpathy-skills",
+      "reason": "Retired at Callum’s request on 1 December 2026; retain the material as a Field Guide reference sourced directly to Karpathy. Do not automatically reinstall."
     }
   }
 }

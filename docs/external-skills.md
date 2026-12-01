@@ -240,3 +240,7 @@ Added to inventory coverage on 23 November: `better-motion`, `upskill`. No new p
 ### warpdotdev/common-skills — removed 23 Nov 2026
 
 Callum uninstalled all 27 skills because he does not use this collection. Removed its Field Guide entry in both editions and recorded each retired name in `.agents/.skill-discovery.json`. The 11 Nov review totals above remain historical; this is not a full inventory refresh.
+
+## Karpathy guidelines — retired 1 December 2026
+
+Callum retired `karpathy-guidelines` in favour of the Field Guide reference “Karpathy on coding with agents”, sourced directly to Karpathy’s original post. The installation and runtime links are removed; `.agents/.skill-discovery.json` prevents automatic reinstallation. Earlier inventory snapshots remain historical.
