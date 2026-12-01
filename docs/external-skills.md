@@ -9,9 +9,9 @@ This audit records where each external skill source appears in the Field Guide a
 3. Preserve the accepted page order. Lead with Pstack, Matt Pocock, and tstack as three bullets with room for their descriptions. Keep React Doctor under runtime and framework skills, hosting, deployment, and security in their own section, and the personal note about frequent use of HumanLayer’s `show-me`. Distinguish tools from the skills that teach an agent to use them. Flag material changes in placement, attribution, or recommendations in the diff.
 4. Reconcile the audit with the live lockfile. Every locked source and skill should appear once in the source audit. Report Pstack separately. Update the standalone and Obsidian editions together and verify them using the Field Guide’s maintainer instructions. Keep installation, upgrades, and publication within their separately authorized scope.
 
-## Current catalogue exclusions — 23 Nov 2026
+## Current catalogue exclusions — 1 Dec 2026
 
-Callum removed Cursor Team Kit and OpenClaw’s agent-skills entry from the Field Guide but explicitly retained their installed skills. Preserve that distinction when refreshing: installed inventory membership does not automatically qualify a source for the public catalogue. Warp, ast-grep and I Have ADHD were uninstalled and their names are retired in the discovery policy.
+Callum removed Cursor Team Kit and OpenClaw’s agent-skills entry from the Field Guide but explicitly retained their installed skills. Preserve that distinction when refreshing: installed inventory membership does not automatically qualify a source for the public catalogue. Warp, ast-grep and I Have ADHD were uninstalled and their names are retired in the discovery policy. Karpathy Guidelines was retired on 1 December and replaced by a reference to Karpathy’s original notes.
 
 ## Deliberate exception
 
@@ -157,13 +157,9 @@ Added to inventory coverage on 23 November: `better-motion`, `upskill`. No new p
 - **Left to the inventory.** None
 - **Editorial choice.** All four jobs are described. React Doctor has moved here from UI.
 
-### multica-ai/andrej-karpathy-skills (1)
+### multica-ai/andrej-karpathy-skills — retired 1 December 2026
 
-**On the page** under Focused agent workflows. [Multica’s Karpathy Guidelines](https://github.com/multica-ai/andrej-karpathy-skills).
-
-- **Named or described.** `karpathy-guidelines`
-- **Left to the inventory.** None
-- **Editorial choice.** The source contributes one skill derived from Karpathy’s observations.
+Callum retired `karpathy-guidelines` and removed the Multica entry from both Field Guide Skills catalogues. The replacement is [Karpathy on coding with agents](https://afg.callum.website/references/karpathy-on-coding-with-agents/), sourced directly to Karpathy’s original post. The installation and five runtime links are removed; `.agents/.skill-discovery.json` prevents automatic reinstallation. Earlier review totals remain historical.
 
 ### openclaw/agent-skills (8)
 
@@ -240,7 +236,3 @@ Added to inventory coverage on 23 November: `better-motion`, `upskill`. No new p
 ### warpdotdev/common-skills — removed 23 Nov 2026
 
 Callum uninstalled all 27 skills because he does not use this collection. Removed its Field Guide entry in both editions and recorded each retired name in `.agents/.skill-discovery.json`. The 11 Nov review totals above remain historical; this is not a full inventory refresh.
-
-## Karpathy guidelines — retired 1 December 2026
-
-Callum retired `karpathy-guidelines` in favour of the Field Guide reference “Karpathy on coding with agents”, sourced directly to Karpathy’s original post. The installation and runtime links are removed; `.agents/.skill-discovery.json` prevents automatic reinstallation. Earlier inventory snapshots remain historical.
