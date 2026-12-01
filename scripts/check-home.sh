@@ -29,6 +29,8 @@ done
 [ "$(readlink "$claude_pstack_rule")" = "$agents_home/rules/pstack-models.md" ] || fail "wrong Claude Pstack model policy target: $claude_pstack_rule"
 [ -f "$claude_pstack_rule" ] || fail "missing Claude Pstack model policy: $claude_pstack_rule"
 
+[ -f "$agents_home/rules/intent-models.md" ] || fail "missing Intent model preferences: $agents_home/rules/intent-models.md"
+
 [ -f "$cursor_agents_rule" ] || fail "missing generated Cursor rule: $cursor_agents_rule"
 expected_cursor_rule() {
   printf '%s\n' '---'
