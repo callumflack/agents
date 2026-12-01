@@ -2,7 +2,7 @@
 node = "24.22.1"
 
 [bootstrap.repos]
-"~/Repos/callumflack/skills" = { url = "https://github.com/callumflack/skills.git", ref = "423c9b0d962145c5d7b35e3c0cbe4eff5c5bb90d" }
+"~/Repos/callumflack/skills" = { url = "https://github.com/callumflack/skills.git", ref = "f892b2eb524c25c8782bce5eb06b73f63c800094" }
 
 [tasks.setup]
 description = "Restore the pinned agent setup on a clean replica machine"

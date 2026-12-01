@@ -1,5 +1,12 @@
 # Worklog
 
+## 2026-12-01 — Intent skills inherit the current model
+
+- **Accepted contract:** Callum explicitly requested all six Intent skills inherit the current chat model, with byte-for-byte upstream originals and prompt bodies preserved. The installed frontmatter changes only the installable `name` and removes `codingAgent` and `model`, including an empty model value. No fixed Fable model or additional preference file is needed.
+- **Delivery:** Update the importer, staged/working source checks, existing regression cases, source notices and documentation. Update the existing Friday heartbeat in its original owning chat without changing its schedule or acceptance boundary. Publish Skills, advance the Agents Skills pin, verify the installed copies and complete the authorized commit/push.
+
+- **Applied:** The replica baseline now pins Skills `f892b2eb524c25c8782bce5eb06b73f63c800094`. The source contract, byte and runtime-link checks pass; direct Claude slash invocation stayed on Fable. The original Friday heartbeat remains active in its original chat and now prevents both model and coding-agent selection from returning. Complete setup checks the committed baseline before this Agents update is pushed.
+
 ## 2026-11-30 — Prune the public collection
 
 - **Accepted scope:** Callum approved the assessment's pruning: retain accordion-plan, audible-attention and ui-grammar improvements; leave the two model presets and retired social capture; remove public Pstack-Claude, technical capture and Vana replay skills. Consolidate their useful parts into personal Claude configuration, the KB capture playbook and Vana QA runbook. Correct skill claims that grant dependency-install permission.
