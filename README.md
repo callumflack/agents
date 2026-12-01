@@ -246,10 +246,6 @@ as an explicit `personal` marketplace in `~/.codex/config.toml`: that creates a
 duplicate owner. A working update must pass both plugin-list commands before it
 advances the Pstack record or reinstalls `pstack@personal`.
 
-## Intent model preferences
-
-[`.agents/rules/intent-models.md`](.agents/rules/intent-models.md) is the single personal table for choosing models and effort for each of the six Intent specialists. It is available at `~/.agents/rules/intent-models.md`; Codex, Claude, Cursor and Pi load its pointer through the existing global instructions. Every entry defaults to `inherit-parent`. Edit a host's cell to save an optional preference, such as `fable high` in the Claude column for `intent-ui-designer`. A concrete preference runs one specialist worker on that model; it does not switch the parent chat. An explicit task choice overrides the table. Imported Intent skill files stay unchanged.
-
 ## Authored skills
 
 On my authoring machine, the skills repo links authored skills into the shared registry:

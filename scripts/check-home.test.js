@@ -19,7 +19,6 @@ function fixture(t) {
   mkdirSync(join(payload, "references"), { recursive: true });
   mkdirSync(join(payload, "rules"), { recursive: true });
   writeFileSync(join(payload, "rules/pstack-models.md"), "feature, refactoring: sonnet high\n");
-  writeFileSync(join(payload, "rules/intent-models.md"), "intent-ui-designer: inherit-parent\n");
   copyFileSync(checker, join(root, "scripts/check-home.sh"));
   symlinkSync(payload, agentsHome);
 
@@ -100,12 +99,4 @@ test("rejects a Claude Pstack model policy linked to another owner", (t) => {
   const result = f.run();
   assert.equal(result.status, 1, result.stdout);
   assert.match(result.stderr, /wrong Claude Pstack model policy target:/);
-});
-
-test("rejects missing Intent model preferences", (t) => {
-  const f = fixture(t);
-  rmSync(join(f.payload, "rules/intent-models.md"));
-  const result = f.run();
-  assert.equal(result.status, 1, result.stdout);
-  assert.match(result.stderr, /missing Intent model preferences:/);
 });

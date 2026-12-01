@@ -135,7 +135,6 @@ debugging, and already-owned material; honor discussion-only and read-only work.
 
 ## Task-specific guidance
 
-- Before using an Intent specialist, read `~/.agents/rules/intent-models.md` and apply its per-specialist model preference. Explicit task instructions override the table; `inherit-parent` uses the current chat model.
 - For Linear issue, project or status-update work, read
   `~/.agents/skills/human-first-linear/SKILL.md` before choosing the destination
   or writing. It owns content placement and saved-result verification.
