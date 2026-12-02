@@ -128,3 +128,23 @@ test("rejects stale, changed, removed or incorrect adaptation records before pub
   assert.match(f.run("--apply").stderr, /adapted tree differs/);
   assert.equal(existsSync(join(f.state, "skills")), false);
 });
+
+test("restores shelved skills into shelf/, keeps them out of skills/, and rejects wrong-tier duplicates", (t) => {
+  const f = fixture(t);
+  writeFileSync(
+    join(f.state, ".skill-shelf.json"),
+    JSON.stringify({ version: 1, packs: { demo: { description: "Demo shelf pack", skills: ["one"] } } }),
+  );
+  const applied = f.run("--apply");
+  assert.equal(applied.status, 0, applied.stderr);
+  assert.equal(existsSync(join(f.state, "shelf", "one", "SKILL.md")), true);
+  assert.equal(existsSync(join(f.state, "skills", "one")), false);
+  const checked = f.run("--check");
+  assert.equal(checked.status, 0, checked.stderr);
+  assert.match(checked.stdout, /0 active, 1 shelved/);
+  mkdirSync(join(f.state, "skills", "one"), { recursive: true });
+  writeFileSync(join(f.state, "skills", "one", "SKILL.md"), "duplicate in active tier\n");
+  const dup = f.run("--check");
+  assert.notEqual(dup.status, 0);
+  assert.match(dup.stderr, /skill is in the wrong tier/);
+});

@@ -35,6 +35,7 @@ function fixture(t) {
     ["CODEX_AGENTS_FILE", "codex.md"],
     ["CLAUDE_AGENTS_FILE", "claude.md"],
     ["PI_AGENTS_FILE", "pi.md"],
+    ["ANTIGRAVITY_AGENTS_FILE", "antigravity.md"],
   ]) {
     env[key] = join(directory, name);
     symlinkSync(join(agentsHome, "AGENTS.md"), env[key]);
@@ -58,11 +59,11 @@ function fixture(t) {
   };
 }
 
-test("accepts four matching adapters with the companion and both skill sources available", (t) => {
+test("accepts five matching adapters with the companion and both skill sources available", (t) => {
   const f = fixture(t);
   const result = f.run();
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /Codex, Claude, Cursor, and Pi use the current global instructions/);
+  assert.match(result.stdout, /Codex, Claude, Cursor, Pi, and Antigravity use the current global instructions/);
 });
 
 test("rejects a missing required instruction companion", (t) => {

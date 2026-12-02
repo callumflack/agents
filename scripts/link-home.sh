@@ -10,6 +10,7 @@ codex_agents_file="${CODEX_AGENTS_FILE:-$HOME/.codex/AGENTS.md}"
 claude_agents_file="${CLAUDE_AGENTS_FILE:-$HOME/.claude/CLAUDE.md}"
 claude_pstack_rule="${CLAUDE_PSTACK_RULE:-$HOME/.claude/rules/pstack-models.md}"
 pi_agents_file="${PI_AGENTS_FILE:-$HOME/.pi/agent/AGENTS.md}"
+antigravity_agents_file="${ANTIGRAVITY_AGENTS_FILE:-$HOME/.gemini/AGENTS.md}"
 cursor_agents_rule="${CURSOR_AGENTS_RULE:-$HOME/.cursor/rules/callum-agents.mdc}"
 personal_pstack_plugin="${PSTACK_CODEX_PLUGIN:-$HOME/plugins/pstack}"
 
@@ -63,6 +64,7 @@ link_instruction_adapter "$codex_agents_file"
 link_instruction_adapter "$claude_agents_file"
 link_instruction_adapter "$claude_pstack_rule" "$agents_home/rules/pstack-models.md"
 link_instruction_adapter "$pi_agents_file"
+link_instruction_adapter "$antigravity_agents_file"
 
 # Cursor does not load ~/.agents/AGENTS.md. It injects ~/.cursor/rules/*.mdc
 # with alwaysApply: true. Keep this generated; edit .agents/AGENTS.md then re-run.

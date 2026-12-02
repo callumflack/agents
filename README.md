@@ -1,14 +1,14 @@
 # Agents Pack
 
-My Git-backed home for global Codex, Claude, Cursor, and Pi instructions, external skill install records, and the scripts that link them into each agent. Published as a reference, not a drop-in configuration.
+My Git-backed home for global Codex, Claude, Cursor, Pi, and Antigravity instructions, external skill install records, and the scripts that link them into each agent. Published as a reference, not a drop-in configuration.
 
 ## Purpose
 
-- `.agents/AGENTS.md` owns global instructions for Codex, Claude, Cursor, and Pi
+- `.agents/AGENTS.md` owns global instructions for Codex, Claude, Cursor, Pi, and Antigravity
 - `.agents/.skill-lock.json` records external skill installs
 - `scripts/` owns bootstrap, reinstall, validation, and link repair
 
-This repo is an install home. My authored skills live in [callumflack/skills](https://github.com/callumflack/skills).
+This repo is an install home. My authored skills live in [callumflack/skills](https://github.com/callumflack/skills). For a one-page overview of how authored skills, external patches, plugins, the cold shelf, and Notion sync fit together, read [How my skill system works](docs/how-skills-work.md).
 
 ## Bootstrap
 
@@ -30,6 +30,7 @@ Bootstrap creates these links:
 - `~/.codex/AGENTS.md` to `~/.agents/AGENTS.md`
 - `~/.claude/CLAUDE.md` to `~/.agents/AGENTS.md`
 - `~/.pi/agent/AGENTS.md` to `~/.agents/AGENTS.md`
+- `~/.gemini/AGENTS.md` to `~/.agents/AGENTS.md`
 - `~/.cursor/rules/callum-agents.mdc` generated from `~/.agents/AGENTS.md` (`alwaysApply: true`; Cursor does not follow a symlink the way Codex/Claude do)
 
 After bootstrap, verify that every adapter points at the canonical owner and that Cursor's generated copy is current:
@@ -38,7 +39,7 @@ After bootstrap, verify that every adapter points at the canonical owner and tha
 mise run runtime:check
 ```
 
-The script renames existing regular files or directories with a timestamped `.backup` suffix before linking. Set `AGENTS_HOME`, `CODEX_AGENTS_FILE`, `CLAUDE_AGENTS_FILE`, `PI_AGENTS_FILE`, or `CURSOR_AGENTS_RULE` to override the default targets.
+The script renames existing regular files or directories with a timestamped `.backup` suffix before linking. Set `AGENTS_HOME`, `CODEX_AGENTS_FILE`, `CLAUDE_AGENTS_FILE`, `PI_AGENTS_FILE`, `ANTIGRAVITY_AGENTS_FILE`, or `CURSOR_AGENTS_RULE` to override the default targets.
 
 ## Portable replica setup
 
@@ -83,13 +84,15 @@ Leave the changes in place. A preservation error is a request to reconcile, not 
 1. **Capture before changing anything.** Keep the setup error, inspect Git status and the index in Agents and Skills, and snapshot affected files, executable modes and symlink targets. Include ignored and untracked skill contents and separate runtime copies; Git diffs alone do not capture them. Preserve unrelated work and existing staged changes.
 2. **Compare local and published versions.** Identify the owner of each difference and compare against the configured Skills pin or external skill's recorded upstream tree plus its existing adaptation. Keep accepted changes from both machines. Ask Callum when conflicting behavior needs a choice; do not silently prefer either machine.
 3. **Reconcile authored skills in Skills.** Integrate accepted edits and local commits into the published Skills history. Keep authored skills out of the external lock. When publication is authorized, commit and push the scoped Skills changes first, then update the full Skills commit in Agents' `mise.toml`. Committing Skills alone is insufficient: setup still rejects a checkout ahead of its configured pin.
-4. **Reconcile external skills in Agents.** Preserve accepted local variants as tracked patches in `.agents/skill-patches/` and corresponding `adaptation` records in `.agents/.skill-lock.json`. Retain upstream provenance and the reason for the adaptation; verify the resulting tree and patch digest. Never change a hash merely to suppress a mismatch. Capture separate `.codex/skills`, `.claude/skills`, `.cursor/skills` or `.pi/agent/skills` copies before relinking, and incorporate their accepted differences into the appropriate authored source or external adaptation. Resolve provider-owned collisions through the external-plugin guidance instead.
-5. **Prove the combined baseline.** Run the maintenance checks, then exercise exact restoration, repeated `mise run setup` and `mise run setup:check` in a disposable home using the proposed committed baseline. Confirm the accepted contents, executable modes and all four runtime link sets. An authoring checkout with unrelated work should remain dirty; do not clear it to pass replica setup.
+4. **Reconcile external skills in Agents.** Preserve accepted local variants as tracked patches in `.agents/skill-patches/` and corresponding `adaptation` records in `.agents/.skill-lock.json`. Retain upstream provenance and the reason for the adaptation; verify the resulting tree and patch digest. Never change a hash merely to suppress a mismatch. Capture separate `.codex/skills`, `.claude/skills`, `.cursor/skills`, `.pi/agent/skills` or `.gemini/config/skills` copies before relinking, and incorporate their accepted differences into the appropriate authored source or external adaptation. Resolve provider-owned collisions through the external-plugin guidance instead.
+5. **Prove the combined baseline.** Run the maintenance checks, then exercise exact restoration, repeated `mise run setup` and `mise run setup:check` in a disposable home using the proposed committed baseline. Confirm the accepted contents, executable modes and all five runtime link sets. An authoring checkout with unrelated work should remain dirty; do not clear it to pass replica setup.
 6. **Publish only the accepted scope when authorized.** Follow each repository's delivery rules, publish Skills before the Agents pin that references it, and leave unrelated changes out. On a clean replica, run `git pull --ff-only` in Agents followed by `mise run setup`. If another Mac has additional local variants, reconcile those before retrying there too.
 
 ## External skills
 
-See the [external skills source audit and Field Guide refresh procedure](docs/external-skills.md).
+See the [external skills source audit and Field Guide refresh procedure](docs/external-skills.md), the [plain skill inventory](docs/skill-inventory.md), and the [2026-12-01 skill budget report](docs/2026-12-01-skill-budget-report.md).
+
+Active global skills live in `~/.agents/skills/` and fan out to Codex, Claude Code, Cursor, Pi, and Antigravity. Installed cold-shelf packs live in `~/.agents/shelf/` (recorded in `.agents/.skill-shelf.json`, verified alongside active skills by `mise run skills:check`, costing zero global context tokens, and searchable/mountable via `/skill-shelf`).
 
 Do not install the Skills CLI globally. Invoke it through `npx` from `$HOME`:
 
@@ -108,8 +111,25 @@ Use the manifest tasks from this repo root:
 mise run skills:check
 mise run skills:discover
 mise run skills:print
+mise run skills:inventory
 mise run skills:install
 ```
+
+### Notion inventory sync
+
+Disk and the three manifests (`.agents/.skill-lock.json`, `.agents/.skill-shelf.json`, `.agents/.skill-discovery.json`) plus `.agents/plugins/*.lock.json` remain the sole machine source of truth; do not hand-maintain a separate Markdown skill table. Run `mise run skills:inventory` to emit exact JSON of every active, cold-shelf, iced, retired, and plugin skill from disk (pass `--summary` for counts only). The live database target is [SKILLS](https://app.notion.com/p/429c1b8a6eed80fe9c71ea062e16d85b) (`collection://429c1b8a-6eed-809a-b165-000b886c1a17`).
+
+Keep column ownership split so neither side clobbers the other:
+
+- **Disk owns (database properties):** `Skill`, `Tier` (`Active Global`, `Cold Shelf`, `Iced`, `Plugin`—retired skills are trashed from rows and listed in the database description’s `"Earlier retirements"` sentence), `Trigger` (`Auto`, `Slash-only`, `On-demand (Shelf)`, `Not installed`), `Group / Pack`, `Owner / Source`, `Adapted`, and `Reinstall / Mount command` (plus `referencedInAgentsMd` in the JSON export).
+- **Notion owns:** `Status` (`Using`, `Untried`, `Reference`, `Pending Review`, `Unused`), `Fave/Must`, and each row’s page body (where the skill description now lives; sync may replace an unchanged generated description snippet surgically via `update_content` without touching manual notes).
+
+Provider routing in T3 Code: Claude Code threads write directly through Notion MCP (`mcp__claude_ai_Notion__*`). Antigravity threads run `mise run skills:inventory` locally—since T3 Code isolates Antigravity’s `GEMINI_HOME` without linking `config/plugins/notion`—and hand the Notion write to a fresh-context `claudeAgent` (`claude-sonnet-5-5`) worker (via `acp-mcp-call delegate_task` when `T3_ACP_MCP_NODE` is available, `delegate_task` when exposed, or a forked+reconfigured `claudeAgent` thread with `freshContext: true`).
+
+Two on-demand procedures for Notion sync:
+
+1. **Local → Notion ("sync skills to Notion"):** Run `mise run skills:inventory`, diff against [SKILLS](https://app.notion.com/p/429c1b8a6eed80fe9c71ea062e16d85b) (`collection://429c1b8a-6eed-809a-b165-000b886c1a17`) by `Skill` name, and patch only disk-owned properties (plus targeted `update_content` only when a row’s generated description snippet still matches verbatim). Never overwrite `Status`, `Fave/Must`, or custom page-body notes; for retired skills, trash the row, prune any orphaned `Owner / Source` select option, and append it to the database description’s `"Earlier retirements"` list.
+2. **Notion → Local ("apply my Notion skill actions"):** Read flagged rows (such as `Tier` / `Status` triage changes or explicit instructions in page bodies), show the proposed changes, and confirm before deleting anything—explicitly flagging rows where `Adapted` is true (`.agents/skill-patches/`) or `referencedInAgentsMd` is true. Snapshot any uninstalled trees/patches to `/tmp`, update `.skill-shelf.json` / `.skill-lock.json` / `.skill-discovery.json`, move or remove skill directories and stale runtime symlinks, verify `~/Repos/callumflack/skills/scripts/link-skills.sh`, `mise run skills:check`, and `mise run runtime:check`, then reconcile the changed Notion rows.
 
 `skills:discover` performs a read-only scan of every GitHub source and skill
 collection already represented in the lock. A collection is the directory
@@ -130,7 +150,7 @@ Inspect `skills:print` before running `skills:install`. It lists the exact sourc
 
 ## Weekly skill maintenance
 
-For updates, repairs and verification, `mise run skills:check` is the entry and completion check. It checks both manifest ownership and every installed file and executable mode against the accepted tree. Upstream-versus-lock comparisons establish available updates; file existence and working links do not establish installed content parity. Run `mise run runtime:check` and the Skills link checker as well; include Pi alongside Codex, Claude and Cursor.
+For updates, repairs and verification, `mise run skills:check` is the entry and completion check. It checks both manifest ownership and every installed file and executable mode against the accepted tree. Upstream-versus-lock comparisons establish available updates; file existence and working links do not establish installed content parity. Run `mise run runtime:check` and the Skills link checker as well; include Pi and Antigravity alongside Codex, Claude and Cursor.
 
 1. Before writes, snapshot the working tree/index and installed entries being updated. Run `mise run skills:check`. Diagnose any drift before reinstalling; preserve unrecorded local changes. Read the lock's `adaptation` records and the discovery policy's `retiredSkills`.
 2. Compare upstream versions and discover candidates. Use the live lock as the update inventory, including unpublished records for installed skills. Review adapted skills individually in a temporary copy. Carry the patch forward when its intent and behavior are preserved and the verification below passes. Keep the working version and report any unresolved conflict or explicit review hold. Do not reinstall retired names. Missing paths on upstream HEAD do not mean a locked historical tree is unavailable; use `skills:sources:check` to check retrievability.
@@ -199,6 +219,8 @@ Claude uses Pstack's own `docs/harness/claude-code.md` for compatibility. Person
 
 Native Claude plugin registration and a fresh Claude Code or T3 Code skill-loading check remain separate steps. The Pstack record preserves that boundary.
 
+Antigravity uses a separate gitignored skills-only export at `plugins/pstack-antigravity` (omitting Cursor-only `agents/` and `automations/`, adding a native Antigravity `plugin.json`, and preserving `disable-model-invocation: true` on 58/59 skills so only `setup-pstack` auto-loads), symlinked to `~/.gemini/config/plugins/pstack` for standalone Antigravity and to T3 Code's isolated profile at `~/.t3/userdata/providers/antigravity/ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32/config/plugins/pstack` because T3 isolates `config/plugins/` and does not link `linear` or `notion` from `~/.gemini`; bare `tdd` and `teach` stay owned by `mattpocock/skills`. Run `mise run plugin:pstack:antigravity` to rebuild `plugins/pstack-antigravity` from `.agents/plugins/pstack.lock.json` and refresh those symlinks; `mise run plugin:pstack:check` verifies both the Codex and Antigravity bundles and links.
+
 The Pstack record currently assigns bare `tdd` and `teach` to
 `mattpocock/skills`; Pstack's variants load as `pstack:tdd` and
 `pstack:teach`. `pstack-codex` is a separate compatibility skill, not a renamed
@@ -259,13 +281,14 @@ Do not manage authored skills with `npx skills` or add them to `.agents/.skill-l
 
 ## Repair links
 
-Normal installs and the authored-skills linker create the required links. Repair a runtime when it has missing or stale entries. After installing external skills, run `repair:pi` to expose new entries to Pi: its shared-directory discovery respects the registry’s ignore rules.
+Normal installs and the authored-skills linker create the required links. Repair a runtime when it has missing or stale entries. After installing external skills, run `repair:pi` (its shared-directory discovery respects the registry’s ignore rules) and `repair:antigravity` (to populate `~/.gemini/config/skills`).
 
 ```sh
 mise run repair:cursor
 mise run repair:claude
 mise run repair:codex
 mise run repair:pi
+mise run repair:antigravity
 ```
 
 These commands leave unrelated entries, including Pi-only skills, alone. The `repair:*:prune` variants also remove stale links previously managed from `~/.agents/skills`.

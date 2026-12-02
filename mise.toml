@@ -44,9 +44,17 @@ run = 'node scripts/sync-skills.js --target="$HOME/.claude/skills"'
 description = "Repair ~/.pi/agent/skills links from ~/.agents/skills"
 run = 'node scripts/sync-skills.js --target="$HOME/.pi/agent/skills"'
 
+[tasks."repair:antigravity"]
+description = "Repair ~/.gemini/config/skills links from ~/.agents/skills"
+run = 'node scripts/sync-skills.js --target="$HOME/.gemini/config/skills"'
+
 [tasks."repair:pi:prune"]
 description = "Repair Pi skill links and remove stale managed links"
 run = 'node scripts/sync-skills.js --target="$HOME/.pi/agent/skills" --prune'
+
+[tasks."repair:antigravity:prune"]
+description = "Repair Antigravity skill links and remove stale managed links"
+run = 'node scripts/sync-skills.js --target="$HOME/.gemini/config/skills" --prune'
 
 [tasks."repair:cursor:prune"]
 description = "Repair Cursor skill links and remove stale managed links"
@@ -72,6 +80,10 @@ run = "node scripts/discover-skills-from-lock.js"
 description = "Print exact skill trees from .agents/.skill-lock.json"
 run = "node scripts/install-skills-from-lock.js"
 
+[tasks."skills:inventory"]
+description = "Emit deterministic JSON inventory of active, cold-shelf, iced, and retired skills from disk"
+run = "node scripts/export-skill-inventory.js"
+
 [tasks."skills:install"]
 description = "Restore missing skills exactly from .agents/.skill-lock.json"
 run = "node scripts/install-skills-from-lock.js --apply"
@@ -84,6 +96,10 @@ run = "node scripts/sync-pstack-plugin.js"
 description = "Rebuild the ignored Pstack plugin from its recorded revision"
 run = "node scripts/sync-pstack-plugin.js --locked"
 
+[tasks."plugin:pstack:antigravity"]
+description = "Rebuild and link the ignored Antigravity Pstack plugin from its recorded revision"
+run = "node scripts/sync-pstack-antigravity.js"
+
 [tasks."plugin:pstack:check"]
-description = "Check Pstack ownership, artifact freshness, and runtime link"
-run = "node scripts/check-skill-manifest.js && node scripts/check-pstack-plugin.js"
+description = "Check Pstack ownership, artifact freshness, and runtime links"
+run = "node scripts/check-skill-manifest.js && node scripts/check-pstack-plugin.js && node scripts/sync-pstack-antigravity.js --check"

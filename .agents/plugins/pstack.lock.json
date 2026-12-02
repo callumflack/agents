@@ -55,6 +55,24 @@
         "Confirm a fresh Claude Code or T3 Code session exposes the namespaced Pstack skills; plugin-manager listing alone does not establish picker behavior."
       ],
       "modelPolicy": "~/.claude/rules/pstack-models.md"
+    },
+    "antigravity": {
+      "namespace": "pstack",
+      "artifactPath": "~/Repos/callumflack/agents/plugins/pstack-antigravity",
+      "standaloneRuntimePath": "~/.gemini/config/plugins/pstack",
+      "t3ProfilePath": "~/.t3/userdata/providers/antigravity/ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32/config/plugins/pstack",
+      "installMode": "symlink",
+      "adaptation": [
+        "Export upstream pstack/skills and pstack/assets/logo.png from the locked revision into ignored ~/Repos/callumflack/agents/plugins/pstack-antigravity, omitting Cursor-only agents/ and automations/.",
+        "Add a native Antigravity plugin.json ($schema https://antigravity.google/schemas/v1/plugin.json) so antigravity plugin validate --strict passes with zero errors or warnings.",
+        "Preserve upstream disable-model-invocation: true on all 58 slash-only skills (including bro), leaving only setup-pstack auto-enabled (287 chars).",
+        "Symlink ~/.gemini/config/plugins/pstack for standalone Antigravity and symlink T3 Code's isolated GEMINI_HOME config/plugins/pstack separately without linking linear or notion MCP plugins."
+      ],
+      "verification": [
+        "antigravity plugin validate --strict --json ~/Repos/callumflack/agents/plugins/pstack-antigravity",
+        "antigravity plugin list --json",
+        "Confirm a fresh T3 Code Antigravity session exposes pstack:bro under $bro while bare tdd and teach remain owned by mattpocock/skills."
+      ]
     }
   },
   "bareSkillOwners": {

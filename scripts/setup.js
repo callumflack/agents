@@ -16,10 +16,18 @@ const agentsHome = join(homedir(), ".agents");
 const payload = join(root, ".agents");
 const claudePstackRule = join(homedir(), ".claude/rules/pstack-models.md");
 const registry = join(agentsHome, "skills");
-const targets = [".codex/skills", ".claude/skills", ".cursor/skills", ".pi/agent/skills"].map((path) => join(homedir(), path));
+const shelf = join(agentsHome, "shelf");
+const targets = [".codex/skills", ".claude/skills", ".cursor/skills", ".pi/agent/skills", ".gemini/config/skills"].map((path) => join(homedir(), path));
 const lockPath = join(root, ".agents", ".skill-lock.json");
+const shelfManifestPath = join(root, ".agents", ".skill-shelf.json");
 const lock = readFileSync(lockPath);
 const externalNames = Object.keys(JSON.parse(lock).skills);
+const shelfNames = new Set(
+  existsSync(shelfManifestPath)
+    ? Object.values(JSON.parse(readFileSync(shelfManifestPath, "utf8")).packs ?? {}).flatMap((pack) => pack.skills ?? [])
+    : [],
+);
+const activeExternalNames = externalNames.filter((name) => !shelfNames.has(name));
 
 function setupError(message) {
   return new Error(`${message}\nFor local skill reconciliation, read ${join(root, "README.md")}#when-setup-stops-on-local-skill-changes ("When setup stops on local skill changes"). Preserve local work before retrying.`);
@@ -64,6 +72,7 @@ if (stat(claudePstackRule) && (!stat(claudePstackRule).isSymbolicLink() || readl
 }
 if (stat(source)) cleanSource();
 run(process.execPath, ["scripts/install-skills-from-lock.js", "--preflight"]);
+if (stat(shelf) && !stat(shelf).isDirectory()) throw setupError(`preserving conflicting cold-shelf directory: ${shelf}`);
 for (const target of targets) {
   if (stat(target) && !stat(target).isDirectory()) throw setupError(`preserving conflicting runtime directory: ${target}`);
 }
@@ -92,7 +101,7 @@ for (const name of authoredNames) {
     throw setupError(`preserving conflicting authored skill: ${target}`);
   }
 }
-const names = [...externalNames, ...authoredNames];
+const names = [...activeExternalNames, ...authoredNames];
 // The authored linker fans out unrecorded registry entries too. Preserve their
 // runtime variants just as strictly as the pinned set before invoking it.
 const registryPath = join(payload, "skills");
@@ -116,8 +125,9 @@ if (!checkOnly) {
   run(process.execPath, ["scripts/install-skills-from-lock.js", "--apply"]);
   run("bash", ["scripts/link-home.sh"]);
   run("bash", [join(source, "scripts", "link-skills.sh")]);
-  // Retain the existing Pi adapter as an idempotent compatibility step.
+  // Retain explicit Pi and Antigravity syncs as idempotent compatibility steps.
   run(process.execPath, ["scripts/sync-skills.js", `--target=${targets[3]}`]);
+  run(process.execPath, ["scripts/sync-skills.js", `--target=${targets[4]}`]);
 }
 run(process.execPath, ["scripts/install-skills-from-lock.js", "--check"]);
 run(process.execPath, ["scripts/check-skill-manifest.js"]);
@@ -134,5 +144,6 @@ for (const target of targets) {
 }
 assertPinned();
 if (!readFileSync(lockPath).equals(lock)) throw setupError("setup changed the external-skill lock");
-console.log(`ok: ${externalNames.length} external + ${authoredNames.length} authored skills; four runtimes; Skills ${revision}`);
+const shelvedCount = externalNames.length - activeExternalNames.length;
+console.log(`ok: ${activeExternalNames.length} active external (${shelvedCount} shelved) + ${authoredNames.length} authored skills; five runtimes; Skills ${revision}`);
 console.log("Provider plugin registration and Homebase/KB content remain separate setup steps.");

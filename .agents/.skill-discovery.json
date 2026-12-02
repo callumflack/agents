@@ -156,6 +156,70 @@
       "source": "ast-grep/agent-skill",
       "reason": "Uninstalled at Callum’s request on 23 November 2026; not in use. Do not automatically reinstall."
     },
+    "babysit-pr": {
+      "source": "t3dotgg/tstack",
+      "reason": "Iced / uninstalled at Callum’s request on 1 December 2026 (untried tstack pack; documented in docs/skill-inventory.md to try deliberately later). Do not automatically reinstall."
+    },
+    "council": {
+      "source": "t3dotgg/tstack",
+      "reason": "Iced / uninstalled at Callum’s request on 1 December 2026 (untried tstack pack; documented in docs/skill-inventory.md to try deliberately later). Do not automatically reinstall."
+    },
+    "file-pr": {
+      "source": "t3dotgg/tstack",
+      "reason": "Iced / uninstalled at Callum’s request on 1 December 2026 (untried tstack pack; documented in docs/skill-inventory.md to try deliberately later). Do not automatically reinstall."
+    },
+    "full-send": {
+      "source": "t3dotgg/tstack",
+      "reason": "Iced / uninstalled at Callum’s request on 1 December 2026 (untried tstack pack; documented in docs/skill-inventory.md to try deliberately later). Do not automatically reinstall."
+    },
+    "full-stop": {
+      "source": "t3dotgg/tstack",
+      "reason": "Iced / uninstalled at Callum’s request on 1 December 2026 (untried tstack pack; documented in docs/skill-inventory.md to try deliberately later). Do not automatically reinstall."
+    },
+    "leaving-pr-comments": {
+      "source": "t3dotgg/tstack",
+      "reason": "Iced / uninstalled at Callum’s request on 1 December 2026 (untried tstack pack; documented in docs/skill-inventory.md to try deliberately later). Do not automatically reinstall."
+    },
+    "modernize": {
+      "source": "t3dotgg/tstack",
+      "reason": "Iced / uninstalled at Callum’s request on 1 December 2026 (untried tstack pack; documented in docs/skill-inventory.md to try deliberately later). Do not automatically reinstall."
+    },
+    "sol-loop": {
+      "source": "t3dotgg/tstack",
+      "reason": "Iced / uninstalled at Callum’s request on 1 December 2026 (untried tstack pack; documented in docs/skill-inventory.md to try deliberately later). Do not automatically reinstall."
+    },
+    "takeover": {
+      "source": "t3dotgg/tstack",
+      "reason": "Iced / uninstalled at Callum’s request on 1 December 2026 (untried tstack pack; documented in docs/skill-inventory.md to try deliberately later). Do not automatically reinstall."
+    },
+    "agent-transcript": {
+      "source": "openclaw/agent-skills",
+      "reason": "Iced / uninstalled at Callum’s request on 1 December 2026 (only openclaw/openclaw test-audit is in use; documented in docs/skill-inventory.md). Do not automatically reinstall."
+    },
+    "beam": {
+      "source": "openclaw/agent-skills",
+      "reason": "Iced / uninstalled at Callum’s request on 1 December 2026 (only openclaw/openclaw test-audit is in use; documented in docs/skill-inventory.md). Do not automatically reinstall."
+    },
+    "behavior-validator": {
+      "source": "openclaw/agent-skills",
+      "reason": "Iced / uninstalled at Callum’s request on 1 December 2026 (only openclaw/openclaw test-audit is in use; documented in docs/skill-inventory.md). Do not automatically reinstall."
+    },
+    "crabbox": {
+      "source": "openclaw/agent-skills",
+      "reason": "Iced / uninstalled at Callum’s request on 1 December 2026 (only openclaw/openclaw test-audit is in use; documented in docs/skill-inventory.md). Do not automatically reinstall."
+    },
+    "readme-standard": {
+      "source": "openclaw/agent-skills",
+      "reason": "Iced / uninstalled at Callum’s request on 1 December 2026 (only openclaw/openclaw test-audit is in use; documented in docs/skill-inventory.md). Do not automatically reinstall."
+    },
+    "session-viewer": {
+      "source": "openclaw/agent-skills",
+      "reason": "Iced / uninstalled at Callum’s request on 1 December 2026 (only openclaw/openclaw test-audit is in use; documented in docs/skill-inventory.md). Do not automatically reinstall."
+    },
+    "team-handoff": {
+      "source": "openclaw/agent-skills",
+      "reason": "Iced / uninstalled at Callum’s request on 1 December 2026 (only openclaw/openclaw test-audit is in use; documented in docs/skill-inventory.md). Do not automatically reinstall."
+    },
     "karpathy-guidelines": {
       "source": "multica-ai/andrej-karpathy-skills",
       "reason": "Retired at Callum’s request on 1 December 2026; retain the material as a Field Guide reference sourced directly to Karpathy. Do not automatically reinstall."

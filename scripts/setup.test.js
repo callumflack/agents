@@ -18,7 +18,7 @@ function fixture(t) {
     MISE_CONFIG_DIR: join(home, ".config/mise"), MISE_DATA_DIR: join(home, ".local/share/mise"),
     MISE_STATE_DIR: join(home, ".local/state/mise"), MISE_CACHE_DIR: join(home, ".cache/mise"),
     MISE_TRUSTED_CONFIG_PATHS: root, GIT_OPTIONAL_LOCKS: "0" };
-  for (const key of ["SKILLS_LOCK", "AGENTS_HOME", "MISE_ENV", "MISE_CONFIG_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "CLAUDE_PSTACK_RULE"]) delete env[key];
+  for (const key of ["SKILLS_LOCK", "AGENTS_HOME", "MISE_ENV", "MISE_CONFIG_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "CLAUDE_PSTACK_RULE", "ANTIGRAVITY_AGENTS_FILE"]) delete env[key];
   function git(cwd, ...args) {
     const result = spawnSync("git", args, { cwd, env, encoding: "utf8" });
     assert.equal(result.status, 0, result.stderr);
@@ -72,7 +72,7 @@ function snapshot(f) {
       for (const name of readdirSync(path).sort()) if (name !== ".git") walk(join(path, name));
     } else files[path] = [info.mode, readFileSync(path).toString("base64")];
   }
-  for (const path of [f.root, f.source, join(f.home, ".agents"), join(f.home, ".codex"), join(f.home, ".claude"), join(f.home, "other")]) {
+  for (const path of [f.root, f.source, join(f.home, ".agents"), join(f.home, ".codex"), join(f.home, ".claude"), join(f.home, ".gemini"), join(f.home, "other")]) {
     if (existsSync(path) || (() => { try { return lstatSync(path).isSymbolicLink(); } catch { return false; } })()) walk(path);
   }
   for (const path of [f.root, f.source]) {

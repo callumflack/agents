@@ -156,6 +156,7 @@ debugging, and already-owned material; honor discussion-only and read-only work.
 Keep cross-cutting preferences here and task-specific guidance at its owner.
 Preserve useful constraints and explain any removal or change of authority.
 Audit accumulated guidance against actual work and every affected agent;
-shortness alone does not establish quality. Codex, Claude and Pi use symlinks;
-Cursor uses a generated copy. After editing, run `mise run bootstrap` and
-`mise run runtime:check` in `~/Repos/callumflack/agents`.
+shortness alone does not establish quality. Codex, Claude, Pi and Antigravity
+use symlinks; Cursor uses a generated copy. After editing, run
+`mise run bootstrap` and `mise run runtime:check` in
+`~/Repos/callumflack/agents`.

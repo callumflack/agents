@@ -63,7 +63,7 @@ for (const path of forbidden) {
   }
 }
 
-const tracked = spawnSync("git", ["ls-files", ".agents/skills"], {
+const tracked = spawnSync("git", ["ls-files", ".agents/skills", ".agents/shelf"], {
   cwd: root,
   encoding: "utf8",
 });
@@ -72,7 +72,12 @@ if (tracked.status !== 0) {
   console.error(tracked.stderr.trim());
   failed = true;
 } else {
-  const allowed = new Set([".agents/skills/.gitignore", ".agents/skills/README.md"]);
+  const allowed = new Set([
+    ".agents/skills/.gitignore",
+    ".agents/skills/README.md",
+    ".agents/shelf/.gitignore",
+    ".agents/shelf/README.md",
+  ]);
   const forbiddenSkillFiles = tracked.stdout
     .trim()
     .split("\n")
@@ -85,6 +90,34 @@ if (tracked.status !== 0) {
       console.error(`- ${path}`);
     }
     failed = true;
+  }
+}
+
+const shelfManifest = join(root, ".agents", ".skill-shelf.json");
+if (existsSync(shelfManifest)) {
+  const parsed = JSON.parse(readFileSync(shelfManifest, "utf8"));
+  if (parsed.version !== 1 || !parsed.packs || typeof parsed.packs !== "object") {
+    console.error(`invalid cold-shelf manifest: ${shelfManifest}`);
+    failed = true;
+  } else {
+    const seen = new Set();
+    for (const [packName, pack] of Object.entries(parsed.packs)) {
+      if (!Array.isArray(pack?.skills)) {
+        console.error(`invalid cold-shelf pack: ${packName}`);
+        failed = true;
+        continue;
+      }
+      for (const name of pack.skills) {
+        if (seen.has(name)) {
+          console.error(`duplicate skill in cold-shelf manifest: ${name}`);
+          failed = true;
+        }
+        seen.add(name);
+      }
+    }
+    if (!failed) {
+      console.log(`ok: ${seen.size} skills across ${Object.keys(parsed.packs).length} cold-shelf packs in .agents/.skill-shelf.json`);
+    }
   }
 }
 

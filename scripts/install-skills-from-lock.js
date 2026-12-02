@@ -11,7 +11,10 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const lockPath = resolve(process.env.SKILLS_LOCK || join(root, ".agents", ".skill-lock.json"));
-const registry = join(dirname(lockPath), "skills");
+const stateDir = dirname(lockPath);
+const registry = join(stateDir, "skills");
+const shelf = join(stateDir, "shelf");
+const shelfManifestPath = join(stateDir, ".skill-shelf.json");
 const mode = process.argv[2] || "--print";
 if (process.argv.length > 3 || !["--print", "--apply", "--check", "--preflight", "--verify-sources"].includes(mode)) {
   throw new Error("usage: install-skills-from-lock.js [--print|--apply|--check|--preflight|--verify-sources]");
@@ -20,6 +23,20 @@ const lockBytes = readFileSync(lockPath);
 const lock = JSON.parse(lockBytes);
 if (lock.version !== 3 || !lock.skills || !Object.keys(lock.skills).length) {
   throw new Error("expected a non-empty version 3 external-skill lock");
+}
+const shelfNames = new Set();
+if (stat(shelfManifestPath)) {
+  const shelfManifest = JSON.parse(readFileSync(shelfManifestPath, "utf8"));
+  if (shelfManifest.version !== 1 || !shelfManifest.packs || typeof shelfManifest.packs !== "object") {
+    throw new Error(`invalid cold-shelf manifest: ${shelfManifestPath}`);
+  }
+  for (const [packName, pack] of Object.entries(shelfManifest.packs)) {
+    if (!Array.isArray(pack?.skills)) throw new Error(`invalid cold-shelf pack: ${packName}`);
+    for (const skillName of pack.skills) {
+      if (shelfNames.has(skillName)) throw new Error(`duplicate skill in cold-shelf manifest: ${skillName}`);
+      shelfNames.add(skillName);
+    }
+  }
 }
 const patches = new Map();
 const skills = Object.entries(lock.skills).sort(([a], [b]) => a.localeCompare(b));
@@ -97,8 +114,15 @@ function treeHash(directory) {
     Buffer.concat([Buffer.from(`${mode} ${name}\0`), hash]))));
 }
 
+function destinationRoot(name) { return shelfNames.has(name) ? shelf : registry; }
+function alternateRoot(name) { return shelfNames.has(name) ? registry : shelf; }
+
 function matches(name, entry) {
-  const target = join(registry, name);
+  const wrongPlace = join(alternateRoot(name), name);
+  if (stat(wrongPlace)) {
+    throw new Error(`skill is in the wrong tier (${wrongPlace}); expected in ${destinationRoot(name)}`);
+  }
+  const target = join(destinationRoot(name), name);
   if (!stat(target)) return false;
   if (treeHash(target).toString("hex") !== expectedTree(entry)) {
     throw new Error(`preserving differing skill: ${target}; review and preserve local changes before restoring`);
@@ -134,12 +158,15 @@ function exportTree(repository, hash, destination) {
 }
 
 if (mode === "--print") {
-  for (const [name, entry] of skills) console.log(`${name}\t${entry.source}\t${entry.skillFolderHash}${entry.adaptation ? `\tadapted:${entry.adaptation.tree}` : ""}`);
+  for (const [name, entry] of skills) console.log(`${name}\t${entry.source}\t${entry.skillFolderHash}${entry.adaptation ? `\tadapted:${entry.adaptation.tree}` : ""}${shelfNames.has(name) ? "\tshelf" : ""}`);
 } else if (mode === "--check" || mode === "--preflight") {
   if (stat(registry) && !stat(registry).isDirectory()) throw new Error(`registry must be a real directory: ${registry}`);
+  if (stat(shelf) && !stat(shelf).isDirectory()) throw new Error(`shelf must be a real directory: ${shelf}`);
   const failures = [];
   let missing = 0;
+  let shelvedCount = 0;
   for (const [name, entry] of skills) {
+    if (shelfNames.has(name)) shelvedCount++;
     try {
       if (!matches(name, entry)) {
         missing++;
@@ -149,9 +176,11 @@ if (mode === "--print") {
     catch (error) { failures.push(error.message); }
   }
   if (failures.length) throw new Error(failures.join("\n"));
-  console.log(`ok: ${skills.length - missing} external skills match their accepted trees (${patches.size} adapted)${missing ? `; ${missing} missing skills may be restored` : ""}`);
+  const tierNote = shelvedCount ? `; ${skills.length - shelvedCount} active, ${shelvedCount} shelved` : "";
+  console.log(`ok: ${skills.length - missing} external skills match their accepted trees (${patches.size} adapted${tierNote})${missing ? `; ${missing} missing skills may be restored` : ""}`);
 } else {
   if (stat(registry) && !stat(registry).isDirectory()) throw new Error(`registry must be a real directory: ${registry}`);
+  if (stat(shelf) && !stat(shelf).isDirectory()) throw new Error(`shelf must be a real directory: ${shelf}`);
   // Check all existing destinations before any fetch or installation.
   const pending = mode === "--verify-sources" ? skills : skills.filter(([name, entry]) => !matches(name, entry));
   const staging = mkdtempSync(join(tmpdir(), "agents-skill-trees-"));
@@ -186,19 +215,27 @@ if (mode === "--print") {
     if (mode === "--apply") {
       // Recheck the entire destination set before publishing any staged skills.
       for (const [name, entry] of skills) matches(name, entry);
-      mkdirSync(registry, { recursive: true });
-      // Verify the whole batch on the destination filesystem before publishing:
-      // shared filesystems can lose executable modes even when the fetch is exact.
-      const localStage = mkdtempSync(join(registry, ".restore-"));
-      try {
-        for (const [name, entry] of pending) {
-          cpSync(join(staging, name), join(localStage, name), { recursive: true, errorOnExist: true, force: false });
-          if (treeHash(join(localStage, name)).toString("hex") !== expectedTree(entry)) throw new Error(`staged skill differs: ${name}`);
-        }
-        for (const [name, entry] of pending) {
-          if (!matches(name, entry)) renameSync(join(localStage, name), join(registry, name));
-        }
-      } finally { rmSync(localStage, { recursive: true, force: true }); }
+      const pendingByRoot = new Map();
+      for (const item of pending) {
+        const destRoot = destinationRoot(item[0]);
+        if (!pendingByRoot.has(destRoot)) pendingByRoot.set(destRoot, []);
+        pendingByRoot.get(destRoot).push(item);
+      }
+      for (const [destRoot, items] of pendingByRoot) {
+        mkdirSync(destRoot, { recursive: true });
+        // Verify the whole batch on the destination filesystem before publishing:
+        // shared filesystems can lose executable modes even when the fetch is exact.
+        const localStage = mkdtempSync(join(destRoot, ".restore-"));
+        try {
+          for (const [name, entry] of items) {
+            cpSync(join(staging, name), join(localStage, name), { recursive: true, errorOnExist: true, force: false });
+            if (treeHash(join(localStage, name)).toString("hex") !== expectedTree(entry)) throw new Error(`staged skill differs: ${name}`);
+          }
+          for (const [name, entry] of items) {
+            if (!matches(name, entry)) renameSync(join(localStage, name), join(destRoot, name));
+          }
+        } finally { rmSync(localStage, { recursive: true, force: true }); }
+      }
     }
     console.log(`ok: ${mode === "--apply" ? "restored" : "retrievable"} ${pending.length} recorded skills; lock unchanged`);
   } finally { rmSync(staging, { recursive: true, force: true }); }
