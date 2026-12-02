@@ -92,7 +92,7 @@ Leave the changes in place. A preservation error is a request to reconcile, not 
 
 See the [external skills source audit and Field Guide refresh procedure](docs/external-skills.md), the [plain skill inventory](docs/skill-inventory.md), and the [2026-12-01 skill budget report](docs/2026-12-01-skill-budget-report.md).
 
-Active global skills live in `~/.agents/skills/` and fan out to Codex, Claude Code, Cursor, Pi, and Antigravity. Installed cold-shelf packs live in `~/.agents/shelf/` (recorded in `.agents/.skill-shelf.json`, verified alongside active skills by `mise run skills:check`, costing zero global context tokens, and searchable/mountable via `/skill-shelf`).
+Active global skills live in `~/.agents/skills/` and fan out to Codex, Claude Code, Cursor, Pi, and Antigravity. Installed cold-shelf packs live in `~/.agents/shelf/` (recorded in `.agents/.skill-shelf.json`, verified alongside active skills by `mise run skills:check`, costing zero global context tokens, and searchable/mountable via `/shelf`).
 
 Do not install the Skills CLI globally. Invoke it through `npx` from `$HOME`:
 

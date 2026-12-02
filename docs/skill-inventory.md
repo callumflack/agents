@@ -52,7 +52,7 @@ Baseline snapshot from 1 December 2026 (run `mise run skills:inventory` for live
 | `intent-state-machine-auditor` | Auto | Verbatim import (`callumflack/skills`) |
 | `intent-security-review` | Auto | Verbatim import (`callumflack/skills`) |
 | `intent-setup` | Auto | Authored |
-| `skill-shelf` | Auto | Authored |
+| `shelf` | Auto | Authored |
 | `pstack-codex` | Auto | Authored |
 | `audible-attention` | Auto | Authored |
 | `rex` | Auto | Local (unrecorded) |
@@ -124,12 +124,13 @@ Baseline snapshot from 1 December 2026 (run `mise run skills:inventory` for live
 | `rare-setup` | 7 | `code-review`, `continual-learning`, `git-guardrails-claude-code`, `migrate-to-shoehorn`, `scaffold-exercises`, `setup-pre-commit`, `wizard` |
 
 ```sh
-# Search shelf on demand (or ask /skill-shelf <query> in chat)
-node ~/.agents/skills/skill-shelf/scripts/shelf.mjs search <query>
-# Mount a pack into one repo (untracked via .git/info/exclude)
-node ~/.agents/skills/skill-shelf/scripts/shelf.mjs mount <pack> --repo <path> --local
-# Remove mounted shelf symlinks
-node ~/.agents/skills/skill-shelf/scripts/shelf.mjs unmount <pack> --repo <path>
+# Search shelf on demand (or ask /shelf or /shelf <query> in chat)
+node ~/.agents/skills/shelf/scripts/shelf.mjs search <query>
+# Mount a pack into .agents/skills/ and .claude/skills/ in one repo (untracked via .git/info/exclude)
+node ~/.agents/skills/shelf/scripts/shelf.mjs mount <pack> --repo <path> --local
+# Check or remove mounted shelf symlinks
+node ~/.agents/skills/shelf/scripts/shelf.mjs status --repo <path>
+node ~/.agents/skills/shelf/scripts/shelf.mjs unmount <pack> --repo <path>
 ```
 
 ---

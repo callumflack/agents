@@ -120,7 +120,7 @@ if (existsSync(shelfDir)) {
       adapted: Boolean(lockEntry?.adaptation),
       referencedInAgentsMd: referenced(entry),
       description,
-      command: `node ~/.agents/skills/skill-shelf/scripts/shelf.mjs mount ${pack} --repo <path> --local`,
+      command: `node ~/.agents/skills/shelf/scripts/shelf.mjs mount ${pack} --repo <path> --local`,
     });
   }
 }
