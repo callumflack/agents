@@ -138,6 +138,16 @@ debugging, and already-owned material; honor discussion-only and read-only work.
 - For Linear issue, project or status-update work, read
   `~/.agents/skills/human-first-linear/SKILL.md` before choosing the destination
   or writing. It owns content placement and saved-result verification.
+- In T3 Code on Antigravity (where isolated `GEMINI_HOME` omits OAuth MCP
+  plugins such as Linear and Notion), use `t3-code` issue tools first for
+  ordinary issue reads, searches, comments, state changes, links, and plain
+  team-level creates. When a task needs Linear operations `t3-code` does not
+  expose (projects, milestones, editing issue fields, Linear documents, or
+  project status updates) or any Notion read/write and those MCP tools are
+  absent, do not search Doppler or 1Password — call `orchestrator_capabilities`
+  once and delegate that step to `claudeAgent` (`claude-sonnet-5-5` or
+  `claude-haiku-5-5`) via `delegate_task` (or `acp-mcp-call delegate_task` via
+  `T3_ACP_MCP_NODE` when `delegate_task` is absent from the tool list).
 - For repository implementation, testing, production investigation, UI
   verification, or Git delivery, read `~/.agents/references/project-work.md`
   and the applicable local instructions. This preserves the project-specific
