@@ -50,6 +50,36 @@ function authoredGroupsMap() {
   return map;
 }
 
+function githubSourceUrl(source, subpath) {
+  if (!source || !source.includes("/")) return "";
+  const clean = source.replace(/\.git$/, "");
+  const base = clean.startsWith("https://github.com/") ? clean : `https://github.com/${clean}`;
+  return subpath ? `${base}/tree/main/${subpath}` : base;
+}
+
+const LOCAL_CLI_SOURCES = {
+  plannotator: {
+    sourceUrl: "https://github.com/backnotprop/plannotator",
+    command: "npx skills add backnotprop/plannotator --skill plannotator -g",
+  },
+  "plannotator-annotate": {
+    sourceUrl: "https://github.com/backnotprop/plannotator",
+    command: "npx skills add backnotprop/plannotator --skill plannotator-annotate -g",
+  },
+  "plannotator-last": {
+    sourceUrl: "https://github.com/backnotprop/plannotator",
+    command: "npx skills add backnotprop/plannotator --skill plannotator-last -g",
+  },
+  "plannotator-review": {
+    sourceUrl: "https://github.com/backnotprop/plannotator",
+    command: "npx skills add backnotprop/plannotator --skill plannotator-review -g",
+  },
+  rex: {
+    sourceUrl: "",
+    command: "rex skill setup",
+  },
+};
+
 const lock = readJsonIfPresent(join(agentsDir, ".skill-lock.json"), { skills: {} }).skills ?? {};
 const shelfManifest = readJsonIfPresent(join(agentsDir, ".skill-shelf.json"), { packs: {} }).packs ?? {};
 const discovery = readJsonIfPresent(join(agentsDir, ".skill-discovery.json"), { retiredSkills: {} });
@@ -84,6 +114,17 @@ if (existsSync(activeDir)) {
     const group = isAuthored
       ? (authoredGroups.get(entry) ?? "Authored")
       : (lockEntry?.source ?? "Local");
+    const localMeta = LOCAL_CLI_SOURCES[entry];
+    const sourceUrl = isAuthored
+      ? `https://github.com/callumflack/skills/tree/main/${entry}`
+      : lockEntry?.source
+        ? (lockEntry.sourceUrl || githubSourceUrl(lockEntry.source)).replace(/\.git$/, "")
+        : (localMeta?.sourceUrl ?? "");
+    const command = isAuthored
+      ? `npx skills@latest add callumflack/skills --skill ${entry}`
+      : lockEntry?.source
+        ? `npx skills add ${lockEntry.source} --skill ${entry} -g`
+        : (localMeta?.command ?? `~/.agents/skills/${entry}`);
     records.push({
       name: entry,
       tier: "Active Global",
@@ -93,11 +134,8 @@ if (existsSync(activeDir)) {
       adapted: Boolean(lockEntry?.adaptation),
       referencedInAgentsMd: referenced(entry),
       description,
-      command: isAuthored
-        ? `npx skills@latest add callumflack/skills --skill ${entry}`
-        : lockEntry?.source
-          ? `npx skills add ${lockEntry.source} --skill ${entry} -g`
-          : "",
+      sourceUrl,
+      command,
     });
   }
 }
@@ -120,7 +158,12 @@ if (existsSync(shelfDir)) {
       adapted: Boolean(lockEntry?.adaptation),
       referencedInAgentsMd: referenced(entry),
       description,
-      command: `node ~/.agents/skills/shelf/scripts/shelf.mjs mount ${pack} --repo <path> --local`,
+      sourceUrl: lockEntry?.source
+        ? (lockEntry.sourceUrl || githubSourceUrl(lockEntry.source)).replace(/\.git$/, "")
+        : "",
+      command: lockEntry?.source
+        ? `npx skills add ${lockEntry.source} --skill ${entry} -g`
+        : `mv ~/.agents/shelf/${entry} ~/.agents/skills/${entry}`,
     });
   }
 }
@@ -136,7 +179,8 @@ for (const [name, info] of Object.entries(retiredSkills).sort(([a], [b]) => a.lo
     adapted: false,
     referencedInAgentsMd: referenced(name),
     description: info.reason ?? "",
-    command: isIced && info.source ? `cd "$HOME" && npx skills add ${info.source} --skill ${name}` : "",
+    sourceUrl: githubSourceUrl(info.source),
+    command: info.source ? `npx skills add ${info.source} --skill ${name} -g` : "",
   });
 }
 
@@ -213,6 +257,18 @@ if (existsSync(pluginsDir)) {
       (skillCount > 0
         ? `${skillCount} plugin-owned ${skillLabel}${hostSuffix} (${fullName}${versionSuffix}).`
         : `Plugin-owned ${pluginName} bundle${hostSuffix} (${fullName}${versionSuffix}).`);
+    const sourceUrl =
+      typeof data.repository === "string"
+        ? `${data.repository.replace(/\.git$/, "")}${data.subpath ? `/tree/main/${data.subpath}` : ""}`
+        : githubSourceUrl(owner);
+    const command =
+      pluginName === "pstack"
+        ? "mise run plugin:pstack:sync && mise run plugin:pstack:antigravity"
+        : typeof install.cursor === "string"
+          ? install.cursor
+          : typeof install.codex?.marketplace === "string"
+            ? `Codex marketplace: ${install.codex.marketplace} (${data.repository ?? owner})`
+            : "";
     records.push({
       name: fullName,
       tier: "Plugin",
@@ -222,7 +278,8 @@ if (existsSync(pluginsDir)) {
       adapted,
       referencedInAgentsMd: false,
       description,
-      command: "",
+      sourceUrl,
+      command,
     });
   }
 }

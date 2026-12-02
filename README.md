@@ -92,7 +92,7 @@ Leave the changes in place. A preservation error is a request to reconcile, not 
 
 See the [external skills source audit and Field Guide refresh procedure](docs/external-skills.md), the [plain skill inventory](docs/skill-inventory.md), and the [2026-12-01 skill budget report](docs/2026-12-01-skill-budget-report.md).
 
-Active global skills live in `~/.agents/skills/` and fan out to Codex, Claude Code, Cursor, Pi, and Antigravity. Installed cold-shelf packs live in `~/.agents/shelf/` (recorded in `.agents/.skill-shelf.json`, verified alongside active skills by `mise run skills:check`, costing zero global context tokens, and searchable/mountable via `/shelf`).
+Active global skills live in `~/.agents/skills/` and fan out to Codex, Claude Code, Cursor, Pi, and Antigravity. We intentionally keep `~/.agents/shelf/` parked as a quiet local storage folder for cold-shelf skills (recorded in `.agents/.skill-shelf.json`, verified alongside active skills by `mise run skills:check`, costing zero global context tokens and adding zero `/` clutter)—even though the `/shelf` slash skill itself was retired. Move any parked skill back to `~/.agents/skills/` and re-run `~/Repos/callumflack/skills/scripts/link-skills.sh` whenever you want it live again.
 
 Do not install the Skills CLI globally. Invoke it through `npx` from `$HOME`:
 
@@ -121,8 +121,8 @@ Disk and the three manifests (`.agents/.skill-lock.json`, `.agents/.skill-shelf.
 
 Keep column ownership split so neither side clobbers the other:
 
-- **Disk owns (database properties):** `Skill`, `Tier` (`Active Global`, `Cold Shelf`, `Iced`, `Plugin`—retired skills are trashed from rows and listed in the database description’s `"Earlier retirements"` sentence), `Trigger` (`Auto`, `Slash-only`, `On-demand (Shelf)`, `Not installed`), `Group / Pack`, `Owner / Source`, `Adapted`, and `Reinstall / Mount command` (plus `referencedInAgentsMd` in the JSON export).
-- **Notion owns:** `Status` (`Using`, `Untried`, `Reference`, `Pending Review`, `Unused`), `Fave/Must`, and each row’s page body (where the skill description now lives; sync may replace an unchanged generated description snippet surgically via `update_content` without touching manual notes).
+- **Disk owns (database properties):** `Skill`, `Tier` (`Active Global`, `Cold Shelf`, `Iced`, `Plugin`—retired skills are trashed from rows and listed with their GitHub sources in the database description’s `"Earlier retirements"` sentence), `Trigger` (`Auto`, `Slash-only`, `On-demand (Shelf)`, `Not installed`), `Owner / Source` (repo or author provenance), `Adapted`, `Source URL`, and `Reinstall / Mount command` (populated across every tier including Iced, Retired, local CLI, and Plugins, plus `referencedInAgentsMd` in the JSON export).
+- **Notion owns:** `Group` (functional skill type, e.g. `Frontend & UI`, `Cloud & Infra`), `Status` (`Using`, `Untried`, `Reference`, `Pending Review`, `Unused`), `Fave/Must`, and each row’s page body (where the skill description now lives; sync may replace an unchanged generated description snippet surgically via `update_content` without touching manual notes).
 
 Provider routing in T3 Code: Claude Code threads write directly through Notion MCP (`mcp__claude_ai_Notion__*`). Antigravity threads run `mise run skills:inventory` locally—since T3 Code isolates Antigravity’s `GEMINI_HOME` without linking `config/plugins/notion`—and hand the Notion write to a fresh-context `claudeAgent` (`claude-sonnet-5-5`) worker (via `acp-mcp-call delegate_task` when `T3_ACP_MCP_NODE` is available, `delegate_task` when exposed, or a forked+reconfigured `claudeAgent` thread with `freshContext: true`).
 
