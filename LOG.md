@@ -1,5 +1,9 @@
 # Worklog
 
+## 2026-12-07 — Adapted test-audit refresh
+
+- **Decision:** Accept upstream caller-level regression guidance and removal of blanket ownership/line-count rules. Rebase the existing portable-reference and repository-authority patch, retaining its packaged testing guide. Keep software-factory on its accepted YAML adaptation pending deliberate review, retain cold-shelf placements, and preserve provider-owned Stately skill namespaces.
+
 ## 2026-12-02 — Pstack Antigravity and T3 profile install
 
 - **Cause:** Cold Shelf cleanup left `pstack@personal` intact in Claude Code and Codex (`plugin:pstack:check` passed); `pstack:bro` was missing on Antigravity (`Orchestrator (Neon)`) because Pstack had never been installed as an Antigravity plugin and T3 Code isolates Antigravity's `GEMINI_HOME` without symlinking `~/.gemini/config/plugins/` (so `linear`/`notion` MCP plugins stay isolated).

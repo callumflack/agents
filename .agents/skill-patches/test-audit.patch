@@ -1,5 +1,5 @@
 diff --git a/SKILL.md b/SKILL.md
-index 6c6565a..54fe8ca 100644
+index 393a952..8dc80fb 100644
 --- a/SKILL.md
 +++ b/SKILL.md
 @@ -5,6 +5,8 @@ description: "Writing/changing/reviewing/sweeping tests: reject duplicate or imp
@@ -8,28 +8,26 @@ index 6c6565a..54fe8ca 100644
  
 +Use the owning repository’s instructions, commands, review and delivery rules. This skill grants no additional task authority.
 +
- - Authoring gates every new/changed test.
  - Audits: remove low-value proof in coherent owner batches; never chase deletion counts.
  - Whole-subsystem campaign: read [CAMPAIGN.md](CAMPAIGN.md) first.
-@@ -15,43 +17,30 @@ Before adding test, answer:
+ 
+@@ -14,41 +16,29 @@ Before adding or changing a test, answer:
  
  1. Protected observable behavior, invariant, or independent contract?
  2. Credible regression that makes it fail?
--3. Why existing proof misses it? Each contract: one primary owner at strongest
--   boundary. Another layer needs distinct transport/lifecycle risk. Extend
--   tables/shared fixtures; consolidate repeated setup.
+-3. Can the existing suite catch this defect? If a helper still passes with the
+-   caller broken, test through the caller. Extend rather than duplicate.
 -4. Export, flag, wrapper, injection hook with no production caller needed?
 -   Move proof to real boundary instead.
 -
 -- Use [boundary and cost guide](../../../docs/help/testing/writing-tests.md).
 -- Regressions must fail pre-fix for intended reason, pass after repair; report
 -  unavailable baseline proof.
-+3. Why existing proof misses it? Each contract: one primary owner at strongest boundary. Another layer needs distinct transport/lifecycle risk. Extend tables/shared fixtures; consolidate repeated setup.
++3. Can the existing suite catch this defect? If a helper still passes with the caller broken, test through the caller. Extend rather than duplicate.
 +4. Export, flag, wrapper, injection hook with no production caller needed? Move proof to real boundary instead.
 +
 +- Use [boundary and cost guide](references/testing.md#boundary-and-cost).
 +- Regressions must fail pre-fix for intended reason, pass after repair; report unavailable baseline proof.
- - One owner regression covers bug; never replay at every crossed layer.
  - Behavior-preserving refactors should not break test.
  
  ## Junk patterns
@@ -60,7 +58,7 @@ index 6c6565a..54fe8ca 100644
 -- Before audit edit: read [candidate evidence and workflow](references/audit.md#candidate-evidence);
 -  inspect full owners/callers/history; record remaining proof before deletion.
 +- Before audit edit: read [candidate evidence and workflow](references/audit.md#candidate-evidence); inspect full owners/callers/history; record remaining proof before deletion.
- - Delete obsolete production seams with tests; never optimize for deletion counts.
+ - Delete obsolete production seams with their tests.
 -- Follow [proof policy](../openclaw-testing/SKILL.md#proof-policy); preserve active
 -  Vitest checkouts; run owner/sibling proof + changed checks; then autoreview.
 -- Report causes, retained contracts, proof/cost, production versus test LOC,
@@ -68,7 +66,7 @@ index 6c6565a..54fe8ca 100644
 +- Follow [proof policy](references/testing.md#proof-policy); preserve active test checkouts; run owner/sibling proof + changed checks and the repository’s required review.
 +- Report causes, retained contracts, proof/cost, production versus test LOC, follow-ups. Commit/push/land only with task authority.
 diff --git a/references/audit.md b/references/audit.md
-index e1d39da..261caf6 100644
+index 069ad6c..0c3ebdd 100644
 --- a/references/audit.md
 +++ b/references/audit.md
 @@ -5,64 +5,43 @@
@@ -125,11 +123,11 @@ index e1d39da..261caf6 100644
 -  owners.
 -- Delete obsolete seams/dead paths; move retained regressions to owner;
 -  consolidate generic package/dependency contracts.
--- Prefer net-negative production LOC. Never add replacement implementation tests
+-- Never add replacement implementation tests
 -  or turn uncertainty into cleanup.
 +- Missing evidence: no deletion. Discovery read-only; report before edits. Prefer few high-confidence candidates. Parallel discovery may split independent owners.
 +- Delete obsolete seams/dead paths; move retained regressions to owner; consolidate generic package/dependency contracts.
-+- Prefer net-negative production LOC. Never add replacement implementation tests or turn uncertainty into cleanup.
++- Never add replacement implementation tests or turn uncertainty into cleanup.
  
  ## Validation and handoff
  
