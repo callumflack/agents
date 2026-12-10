@@ -1,5 +1,11 @@
 # Worklog
 
+## 2026-12-10 — Retire global project-work and disconnect Learning from AGENTS.md
+
+- **Decision:** Callum asked to delete `.agents/references/project-work.md`, archive all retired global-instruction / `project-work` material into cold KB storage (`kb-2026/kb-2026/learning/history/agents-retired-2026-12-10/`), disconnect global `.agents/AGENTS.md` from ambient `Learning/` and `Learning/Playbooks/` pointers, and add the `Checks before prose` enforcement ladder matching his Linear Running doc (`d108e996100f`).
+- **Applied:** Removed `.agents/references/project-work.md`, `.agents/AGENTS-261005.md`, and `docs/global-instructions-audit-2026-10-29.md` from `agents` and moved them (together with the retired `project-work.md` copy) into `kb-2026/kb-2026/learning/history/agents-retired-2026-12-10/` (outside `Playbooks/README.md` and QMD's `learning` collection). Updated `.agents/AGENTS.md` to strip `Learning/README.md`, `Learning/Playbooks/` catalogue, and `learning-loop` pointers, retain local repository instruction routing and `~/Repos/callumflack/agents/README.md`, and add `## Checks before prose`. Updated `scripts/check-home.sh`, its test, and `scripts/export-skill-inventory.js` and regenerated all runtime adapters. Other writers' uncommitted changes remain untouched.
+- **Unresolved, Callum's decision:** These rules lived only in `.agents/references/project-work.md` and no longer apply globally: the Standing Upkeep grant, the delivery words (Commit, Push, PR this, Ship, Deploy production), the `t3/*` branch rule (enforced mechanically via `~/.t3/userdata/settings.json`), the pointer to `test-audit` before test work, and the `data-slot` rule. The Upkeep playbook still says the global instructions own the grant.
+
 ## 2026-12-07 — Adapted test-audit refresh
 
 - **Decision:** Accept upstream caller-level regression guidance and removal of blanket ownership/line-count rules. Rebase the existing portable-reference and repository-authority patch, retaining its packaged testing guide. Keep software-factory on its accepted YAML adaptation pending deliberate review, retain cold-shelf placements, and preserve provider-owned Stately skill namespaces.

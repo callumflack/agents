@@ -47,19 +47,12 @@ node - "$agents_home/AGENTS.md" "$agents_home" <<'NODE'
 const { readFileSync, existsSync } = require("node:fs");
 const { join } = require("node:path");
 const [instructions, home] = process.argv.slice(2);
-const companion = join(home, "references", "project-work.md");
-if (!existsSync(companion)) {
-  console.error(`error: missing required global reference: ${companion}`);
-  process.exit(1);
-}
-for (const source of [instructions, companion]) {
-  const pointers = readFileSync(source, "utf8").matchAll(/~\/\.agents\/skills\/([^`\s]+\/SKILL\.md)/g);
-  for (const [, relative] of pointers) {
-    const path = join(home, "skills", relative);
-    if (!existsSync(path)) {
-      console.error(`error: required global skill is missing: ${path}`);
-      process.exitCode = 1;
-    }
+const pointers = readFileSync(instructions, "utf8").matchAll(/~\/\.agents\/skills\/([^`\s]+\/SKILL\.md)/g);
+for (const [, relative] of pointers) {
+  const path = join(home, "skills", relative);
+  if (!existsSync(path)) {
+    console.error(`error: required global skill is missing: ${path}`);
+    process.exitCode = 1;
   }
 }
 NODE

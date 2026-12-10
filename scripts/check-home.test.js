@@ -14,21 +14,16 @@ function fixture(t) {
   const root = join(directory, "repo");
   const payload = join(root, ".agents");
   const agentsHome = join(directory, "agents");
-  const companion = join(payload, "references/project-work.md");
   mkdirSync(join(root, "scripts"), { recursive: true });
-  mkdirSync(join(payload, "references"), { recursive: true });
   mkdirSync(join(payload, "rules"), { recursive: true });
   writeFileSync(join(payload, "rules/pstack-models.md"), "feature, refactoring: sonnet high\n");
   copyFileSync(checker, join(root, "scripts/check-home.sh"));
   symlinkSync(payload, agentsHome);
 
-  const instructions = "Read `~/.agents/skills/owner/SKILL.md` and `~/.agents/references/project-work.md`.\n";
+  const instructions = "Read `~/.agents/skills/owner/SKILL.md`.\n";
   writeFileSync(join(payload, "AGENTS.md"), instructions);
-  writeFileSync(companion, "Before reviewing tests, read `~/.agents/skills/test-audit/SKILL.md`.\n");
-  for (const skill of ["owner", "test-audit"]) {
-    mkdirSync(join(payload, "skills", skill), { recursive: true });
-    writeFileSync(join(payload, "skills", skill, "SKILL.md"), "Fixture skill\n");
-  }
+  mkdirSync(join(payload, "skills/owner"), { recursive: true });
+  writeFileSync(join(payload, "skills/owner/SKILL.md"), "Fixture skill\n");
 
   const env = { ...process.env, AGENTS_HOME: agentsHome };
   for (const [key, name] of [
@@ -48,7 +43,6 @@ function fixture(t) {
 
   return {
     payload,
-    companion,
     claudeRule: env.CLAUDE_PSTACK_RULE,
     run: () => spawnSync("bash", [join(root, "scripts/check-home.sh")], {
       cwd: root,
@@ -59,31 +53,21 @@ function fixture(t) {
   };
 }
 
-test("accepts five matching adapters with the companion and both skill sources available", (t) => {
+test("accepts five matching adapters with the required skill available", (t) => {
   const f = fixture(t);
   const result = f.run();
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Codex, Claude, Cursor, Pi, and Antigravity use the current global instructions/);
 });
 
-test("rejects a missing required instruction companion", (t) => {
+test("rejects a missing skill required by the instructions", (t) => {
   const f = fixture(t);
-  rmSync(f.companion);
+  rmSync(join(f.payload, "skills/owner/SKILL.md"));
   const result = f.run();
   assert.equal(result.status, 1, result.stdout);
-  assert.match(result.stderr, /missing required global reference: .*references\/project-work\.md/);
+  assert.match(result.stderr, /required global skill is missing:/);
+  assert.ok(result.stderr.includes("skills/owner/SKILL.md"), result.stderr);
 });
-
-for (const [source, skill] of [["main instructions", "owner"], ["companion", "test-audit"]]) {
-  test(`rejects a missing skill required by the ${source}`, (t) => {
-    const f = fixture(t);
-    rmSync(join(f.payload, "skills", skill, "SKILL.md"));
-    const result = f.run();
-    assert.equal(result.status, 1, result.stdout);
-    assert.match(result.stderr, /required global skill is missing:/);
-    assert.ok(result.stderr.includes(`skills/${skill}/SKILL.md`), result.stderr);
-  });
-}
 
 test("rejects a missing Claude Pstack model policy source", (t) => {
   const f = fixture(t);
@@ -96,7 +80,7 @@ test("rejects a missing Claude Pstack model policy source", (t) => {
 test("rejects a Claude Pstack model policy linked to another owner", (t) => {
   const f = fixture(t);
   rmSync(f.claudeRule);
-  symlinkSync(f.companion, f.claudeRule);
+  symlinkSync(join(f.payload, "AGENTS.md"), f.claudeRule);
   const result = f.run();
   assert.equal(result.status, 1, result.stdout);
   assert.match(result.stderr, /wrong Claude Pstack model policy target:/);

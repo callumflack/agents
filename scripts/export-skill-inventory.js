@@ -33,12 +33,8 @@ function parseFrontmatter(content, fallbackName) {
 }
 
 function readAgentsText() {
-  let text = "";
-  for (const rel of ["AGENTS.md", join("references", "project-work.md")]) {
-    const p = join(agentsDir, rel);
-    if (existsSync(p)) text += "\n" + readFileSync(p, "utf8");
-  }
-  return text;
+  const p = join(agentsDir, "AGENTS.md");
+  return existsSync(p) ? "\n" + readFileSync(p, "utf8") : "";
 }
 
 function authoredGroupsMap() {

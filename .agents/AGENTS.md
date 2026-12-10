@@ -117,17 +117,6 @@ delivery, leaving unfinished obligations and their owners explicit; avoid
 later LOG-only delivery commits and per-chat logging machinery. Local log
 conventions and read-only limits govern.
 
-Resolve Homebase through `CALLUM_HOMEBASE` or `~/Repos/callumflack/homebase`.
-Consult `Learning/README.md` when prior experience could change a decision,
-investigating repeated friction, or explicitly reviewing or capturing learning.
-Use successful examples as well as corrections, retaining their scope and
-exceptions. Add process only for a repeated or costly failure. When such a
-failure warrants a durable repair, use `~/.agents/skills/learning-loop/SKILL.md`
-to repair the smallest authorized
-owner and its nearest useful check. The daily trial is closed; continuous
-capture, injection, and checkers remain retired. This creates no routine
-retrieval, capture quota, schedule, or follow-up obligation.
-
 After substantial research yields a reusable finding, check whether it is
 already preserved, then use `~/.agents/skills/learning-save/SKILL.md` and the
 KB's capture rules while context is fresh. Skip routine lookups, transient
@@ -149,17 +138,33 @@ debugging, and already-owned material; honor discussion-only and read-only work.
   `claude-haiku-5-5`) via `delegate_task` (or `acp-mcp-call delegate_task` via
   `T3_ACP_MCP_NODE` when `delegate_task` is absent from the tool list).
 - For repository implementation, testing, production investigation, UI
-  verification, or Git delivery, read `~/.agents/references/project-work.md`
-  and the applicable local instructions. This preserves the project-specific
-  reading, code, test, component-slot, delivery, and worktree rules.
-- For Homebase Learning, invoked Upkeep, project overlook, or global skill/plugin
-  maintenance, read the matching role and maintenance sections of that reference.
-  It owns the existing bounded Upkeep grant and routes to the relevant procedures.
-- When the same correction recurs, a discussion revisits a settled choice, or a
-  proposed fix adds coordination machinery to coordination friction, consult
-  that reference's task-triggered table. Use the table for harness changes and
-  specialist frontend/tooling decisions too. Read only the matching guidance;
-  ordinary conversation, research, and writing keep their own task boundaries.
+  verification, or Git delivery, read the applicable local instructions.
+- For global skill or plugin maintenance, read
+  `~/Repos/callumflack/agents/README.md`.
+
+## Checks before prose
+
+Do not write prose to enforce a rule a machine can check. Follow the
+enforcement ladder in order — push each invariant as high up the stack as it
+can live, and stop before prose whenever a higher rung holds:
+
+1. **Codebase shape:** types, deep modules, clear boundaries, and deleting
+   dead or legacy paths so the wrong action is unrepresentable.
+2. **Static checks:** linters, architecture/import-boundary checks, and
+   schema checks with the fix in the error message.
+3. **Tests:** real-code walks, integration, contract, or e2e tests — prove
+   the check fails before the fix, and never weaken an assertion to pass.
+4. **Formal and runtime verification:** model checks where one test cannot
+   hold, runtime assertions, and production observation.
+5. **Wired trigger and freshness:** bind each check to what can invalidate it
+   (CI/merge gate for code changes, clock schedule for external drift,
+   explicit exit gate for one-off checks).
+6. **Prose (last resort):** only for judgment no tool above can decide, kept
+   at the narrowest owner, evaluated against real work, and deleted when
+   replaced by a check.
+
+When written instructions disagree with live code, types, or checks, follow
+the live system and report or fix the stale instruction.
 
 ## Maintaining these instructions
 
