@@ -1,0 +1,37 @@
+{
+  "repository": "https://github.com/statelyai/skills",
+  "revision": "35fd34e13c63d6f994f8cdcfdb57938663b83e7d",
+  "version": "1.7.0",
+  "install": {
+    "codex": {
+      "namespace": "stately",
+      "management": "official-marketplace",
+      "marketplace": "stately",
+      "commands": [
+        "codex plugin marketplace add statelyai/skills",
+        "codex plugin add stately@stately",
+        "codex mcp login stately"
+      ],
+      "runtimePath": "~/.codex/plugins/cache/stately/stately/1.7.0",
+      "mcp": {
+        "name": "stately",
+        "url": "https://mcp.stately.ai/mcp",
+        "transport": "streamable-http",
+        "authentication": "OAuth"
+      },
+      "preflight": [
+        "codex plugin marketplace list --json",
+        "codex plugin list --json"
+      ],
+      "verification": [
+        "Check that stately@stately is enabled and stately:stately is available in a fresh Codex chat.",
+        "Use the Stately MCP convert_machine tool on a two-state lamp and verify the TURN_ON transition in its SCXML output.",
+        "Repeat in a T3 Code chat with the Codex provider using the same Codex home."
+      ]
+    },
+    "t3Code": {
+      "provider": "codex",
+      "configuration": "Shared default Codex home"
+    }
+  }
+}

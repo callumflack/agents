@@ -71,10 +71,16 @@ changes the result.
   the text or destination changes, ask again. “Do that,” approval of the
   wording, or approval to finish the task does not authorize sending.
 - For any credential or secret task, read
-  `~/.agents/skills/2password/SKILL.md` before accessing it. Preserve the
-  configured agent identity and scope; use its sandbox-recovery procedure
-  before considering desktop or human-account access. Obtain separate explicit
-  approval for each 1Password access.
+  `~/.agents/skills/2password/SKILL.md` before accessing it. Saved logins are in
+  Callum's 1Password: offer a provider-scoped lookup before asking for manual
+  sign-in. Obtain separate explicit approval before each access, naming the
+  identity, scope and consumer. A route that a repository's merged access map
+  marks as a standing agent route is already approved for the use its row
+  describes; a working copy or open pull request does not count.
+  Persist secrets or session credentials only at
+  explicitly approved destinations. Preserve the configured identity through
+  sandbox recovery; desktop account access needs separate approval. Involve
+  Callum for MFA, CAPTCHA or provider consent.
 - When permission blocks work, lead with **Permission needed**. Name the
   action, data and destination, and ask one direct approval question.
 - Lead with the practical result. If a material gap, continuing side effect or
@@ -137,6 +143,11 @@ debugging, and already-owned material; honor discussion-only and read-only work.
   once and delegate that step to `claudeAgent` (`claude-sonnet-5-5` or
   `claude-haiku-5-5`) via `delegate_task` (or `acp-mcp-call delegate_task` via
   `T3_ACP_MCP_NODE` when `delegate_task` is absent from the tool list).
+- When sharing screenshots or before/after visual comparisons in T3 Code,
+  never use Antigravity-only `carousel` Markdown fences (T3 Code renders them
+  as raw code blocks). Build a self-contained HTML file with inline base64
+  images, check it with `html_preview`, and present it via `html_render` (when
+  exposed) or `open <file>.html`.
 - For repository implementation, testing, production investigation, UI
   verification, or Git delivery, read the applicable local instructions.
 - For global skill or plugin maintenance, read
