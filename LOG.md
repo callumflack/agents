@@ -1,5 +1,9 @@
 # Worklog
 
+## 2026-12-14 — Adapted test-audit refresh
+
+- **Decision:** Accept upstream’s revised authoring, retention and campaign guidance while rebasing only the existing portable references and repository-authority adaptation. Preserve cold-shelf placements, the software-factory review hold and Stately provider ownership. Verify exact restore and repeated clean setup before delivery.
+
 ## 2026-12-10 — Retire global project-work and disconnect Learning from AGENTS.md
 
 - **Decision:** Callum asked to delete `.agents/references/project-work.md`, archive all retired global-instruction / `project-work` material into cold KB storage (`kb-2026/kb-2026/learning/history/agents-retired-2026-12-10/`), disconnect global `.agents/AGENTS.md` from ambient `Learning/` and `Learning/Playbooks/` pointers, and add the `Checks before prose` enforcement ladder matching his Linear Running doc (`d108e996100f`).
