@@ -69,6 +69,7 @@ for (const name of readdirSync(registry).sort()) {
   const source = realpathSync(dir);
   // Keep local opt-ins, without adding unrelated unregistered installations.
   if (
+    name !== "hex" && // Hex updates its own installation outside the lock.
     !Object.hasOwn(locked, name) &&
     !managed.has(name) &&
     !previous.has(source) &&

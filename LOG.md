@@ -606,3 +606,7 @@
 ## 2026-12-18 — Antigravity skill discovery in T3
 
 T3 selected legacy skill links over manifest paths and denied native reads. Verified manifest-only reads of wait-what and so-what before and after local installation. Agents owns the canonical-path manifest for 139 existing selections. Skills invokes that adapter when installed. No skill copies or permission changes. Temporary overrides restored before migration. The separate Claude hex directory still blocks cross-runtime link verification and was left untouched.
+
+## 2026-12-18 — Hex and Pstack in T3
+
+Verified native reads in T3 for /bro, picker $bro, /hex and literal $hex before installation. Hex autocomplete suggested a different skill. T3 profiles now reference the existing Pstack bundle directly and use a local hook for leading dollar mentions. Hex updates one registry directory shared by Claude, OpenCode, Cursor, Codex and Pi. No permission changes.

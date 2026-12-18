@@ -26,6 +26,7 @@ test("Antigravity resolves both owners and rejects shadowing and unmanaged confi
     authored,
     join(skills, "external"),
     join(skills, "unselected"),
+    join(skills, "hex"),
     join(config, "skills/local"),
   ]) {
     mkdirSync(dir, { recursive: true });
@@ -56,7 +57,7 @@ test("Antigravity resolves both owners and rejects shadowing and unmanaged confi
   assert.notEqual(run("--check").status, 0);
   apply();
   const expected = {
-    entries: [{ path: join(skills, "external") }, { path: authored }],
+    entries: [{ path: join(skills, "external") }, { path: join(skills, "hex") }, { path: authored }],
   };
   assert.deepEqual(JSON.parse(readFileSync(manifest)), expected);
   assert.equal(existsSync(legacy), false);

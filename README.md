@@ -219,7 +219,9 @@ Claude uses Pstack's own `docs/harness/claude-code.md` for compatibility. Person
 
 Native Claude plugin registration and a fresh Claude Code or T3 Code skill-loading check remain separate steps. The Pstack record preserves that boundary.
 
-Antigravity uses a separate gitignored skills-only export at `plugins/pstack-antigravity` (omitting Cursor-only `agents/` and `automations/`, adding a native Antigravity `plugin.json`, and preserving `disable-model-invocation: true` on 58/59 skills so only `setup-pstack` auto-loads), symlinked to `~/.gemini/config/plugins/pstack` for standalone Antigravity and to T3 Code's isolated profile at `~/.t3/userdata/providers/antigravity/ac0a3dfd6dddb20962cecff6ee5fe65e19d3923be20e52c5ab52ff877f7e4c32/config/plugins/pstack` because T3 isolates `config/plugins/` and does not link `linear` or `notion` from `~/.gemini`; bare `tdd` and `teach` stay owned by `mattpocock/skills`. Run `mise run plugin:pstack:antigravity` to rebuild `plugins/pstack-antigravity` from `.agents/plugins/pstack.lock.json` and refresh those symlinks; `mise run plugin:pstack:check` verifies both the Codex and Antigravity bundles and links.
+Antigravity uses a separate gitignored skills-only export at `plugins/pstack-antigravity` (omitting Cursor-only `agents/` and `automations/`, adding a native Antigravity `plugin.json`, and preserving `disable-model-invocation: true` on 58/59 skills so only `setup-pstack` auto-loads). Standalone Antigravity links to that bundle. T3 profiles use a plugin.json pointing directly to its skills directory because ACP denies reads through the plugin symlink. Run `mise run plugin:pstack:antigravity` to rebuild and `mise run plugin:pstack:check` to verify.
+
+T3 sends dollar selections as bare text. The local PreInvocation hook resolves leading `$hex` and unambiguous Pstack names like `$bro` to their source files. Use explicit `$pstack:tdd`, `$pstack:teach` or `$pstack:reframe` for collisions. Hex owns `~/.agents/skills/hex` and updates it outside the skill lock. Other clients link there.
 
 The Pstack record currently assigns bare `tdd` and `teach` to
 `mattpocock/skills`; Pstack's variants load as `pstack:tdd` and

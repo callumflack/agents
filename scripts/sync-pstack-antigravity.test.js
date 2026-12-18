@@ -103,8 +103,10 @@ function setupFixture(t) {
   };
 }
 
-test("syncs skills-only Antigravity pstack, links standalone and T3 profiles, and validates --check", (t) => {
+test("syncs skills-only Antigravity pstack, links standalone and resolves T3 skill paths, and validates --check", (t) => {
   const f = setupFixture(t);
+  const hooks = join(f.profileOne, "config/hooks.json");
+  writeFileSync(hooks, '{"other":{}}');
   const sync = f.run();
   assert.equal(sync.status, 0, sync.stderr);
 
@@ -123,16 +125,22 @@ test("syncs skills-only Antigravity pstack, links standalone and T3 profiles, an
   assert.equal(readlinkSync(join(f.standalonePlugins, "pstack")), f.dest);
   assert.equal(existsSync(join(f.standalonePlugins, "notion")), true);
 
+  const config = JSON.parse(readFileSync(hooks));
+  assert.deepEqual(config.other, {});
+  assert.match(config["t3-skill-mentions"].PreInvocation[0].command, /antigravity_mentions\.py$/);
   const t3Link = join(f.profileOne, "config/plugins/pstack");
-  assert.equal(lstatSync(t3Link).isSymbolicLink(), true);
-  assert.equal(readlinkSync(t3Link), f.dest);
+  assert.equal(lstatSync(t3Link).isDirectory(), true);
+  const pointer = join(t3Link, "plugin.json");
+  assert.equal(JSON.parse(readFileSync(pointer)).skills, join(f.dest, "skills"));
+  assert.equal(existsSync(join(t3Link, "skills")), false);
+  assert.equal(f.run().status, 0);
   assert.equal(existsSync(join(f.profileOne, "config/plugins/other-plugin")), true);
 
   const check = f.run(["--check"]);
   assert.equal(check.status, 0, check.stderr);
 });
 
-test("--check fails when version drifts, agents/ appears, or T3 profile symlink breaks", (t) => {
+test("--check fails when version drifts, agents/ appears, or T3 plugin entry drifts", (t) => {
   const f = setupFixture(t);
   assert.equal(f.run().status, 0);
 
@@ -150,8 +158,11 @@ test("--check fails when version drifts, agents/ appears, or T3 profile symlink 
   assert.match(fail.stderr, /must omit agents\//);
   rmSync(join(f.dest, "agents"), { recursive: true });
 
-  rmSync(join(f.profileOne, "config/plugins/pstack"));
+  const path = join(f.profileOne, "config/plugins/pstack/plugin.json");
+  writeFileSync(path, '{"name":"custom"}');
   fail = f.run(["--check"]);
   assert.equal(fail.status, 1);
-  assert.match(fail.stderr, /missing Antigravity plugin link/);
+  assert.match(fail.stderr, /conflicting T3 plugin/);
+  assert.equal(f.run().status, 1);
+  assert.equal(readFileSync(path, "utf8"), '{"name":"custom"}');
 });

@@ -100,6 +100,47 @@ function linkPluginSymlink(targetParentDir, sourcePath) {
   symlinkSync(sourcePath, linkPath);
 }
 
+function t3Mentions(profile, apply) {
+  const path = join(profile, "config/hooks.json");
+  const stat = lstatIfPresent(path);
+  if (stat && !stat.isFile()) throw Error(`preserving non-file: ${path}`);
+  const hooks = stat ? JSON.parse(readFileSync(path, "utf8")) : {};
+  const key = "t3-skill-mentions";
+  const script = join(here, "antigravity_mentions.py");
+  if (!/^[a-zA-Z0-9_./-]+$/.test(script) || !existsSync(script))
+    throw Error(`unexpected hook path: ${script}`);
+  const hook = { PreInvocation: [{ type: "command", command: `/usr/bin/python3 -I ${script}`, timeout: 3 }] };
+  if (JSON.stringify(hooks?.[key]) === JSON.stringify(hook)) return;
+  if (!hooks || typeof hooks !== "object" || Array.isArray(hooks) || Object.hasOwn(hooks, key))
+    throw Error(`preserving conflicting hook: ${path}`);
+  if (!apply) throw Error(`missing T3 skill hook: ${path}`);
+  hooks[key] = hook;
+  writeFileSync(path, JSON.stringify(hooks, null, 2) + "\n", { mode: 0o600 });
+}
+
+// T3 indexes plugin.json in the profile. ACP must receive a real skill path.
+function t3Plugin(profile, version, apply) {
+  const dir = join(profile, "config/plugins/pstack");
+  const path = join(dir, "plugin.json");
+  const ref = { name: "pstack", version, description: "Pstack skills", skills: join(dest, "skills") };
+  const stat = lstatIfPresent(dir);
+  if (stat?.isSymbolicLink()) {
+    assertSymlinkTarget(dir, dest);
+    if (!apply) throw Error(`legacy T3 plugin link: ${dir}`);
+    rmSync(dir);
+  } else if (stat) {
+    if (!stat.isDirectory() || readdirSync(dir).join() !== "plugin.json" || !lstatSync(path).isFile())
+      throw Error(`conflicting T3 plugin: ${dir}`);
+    const existing = JSON.parse(readFileSync(path, "utf8"));
+    if (JSON.stringify(existing) === JSON.stringify(ref)) return;
+    if (JSON.stringify(existing) !== JSON.stringify({ ...ref, version: existing.version }))
+      throw Error(`conflicting T3 plugin: ${path}`);
+  }
+  if (!apply) throw Error(`missing or stale T3 plugin: ${path}`);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(path, JSON.stringify(ref) + "\n");
+}
+
 function validateBundle(bundlePath, lock) {
   const manifestPath = join(bundlePath, "plugin.json");
   if (!existsSync(manifestPath)) {
@@ -223,7 +264,8 @@ function syncBundle(lock) {
 
     linkPluginSymlink(antigravityPluginsDir, dest);
     for (const profileDir of listT3ProfileDirs(t3ProfilesDir)) {
-      linkPluginSymlink(join(profileDir, "config", "plugins"), dest);
+      t3Plugin(profileDir, lock.version, true);
+      t3Mentions(profileDir, true);
     }
   } finally {
     rmSync(stagingRoot, { recursive: true, force: true });
@@ -234,7 +276,8 @@ function checkSetup(lock) {
   validateBundle(dest, lock);
   assertSymlinkTarget(join(antigravityPluginsDir, "pstack"), dest);
   for (const profileDir of listT3ProfileDirs(t3ProfilesDir)) {
-    assertSymlinkTarget(join(profileDir, "config", "plugins", "pstack"), dest);
+    t3Plugin(profileDir, lock.version, false);
+    t3Mentions(profileDir, false);
   }
 }
 
