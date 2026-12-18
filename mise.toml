@@ -2,7 +2,7 @@
 node = "24.22.1"
 
 [bootstrap.repos]
-"~/Repos/callumflack/skills" = { url = "https://github.com/callumflack/skills.git", ref = "dff1da37f6138e20a20231507575dadb5b370990" }
+"~/Repos/callumflack/skills" = { url = "https://github.com/callumflack/skills.git", ref = "1562247009574b30efa25bbe6f00b0190a88b5e3" }
 
 [tasks.setup]
 description = "Restore the pinned agent setup on a clean replica machine"
@@ -22,11 +22,11 @@ run = "node scripts/install-skills-from-lock.js --verify-sources"
 
 [tasks.bootstrap]
 description = "Link the canonical .agents payload and runtime instruction adapters"
-run = "bash scripts/link-home.sh"
+run = "bash scripts/link-home.sh && node scripts/antigravity-skills.mjs"
 
 [tasks."runtime:check"]
 description = "Check global instruction adapters and Cursor content parity"
-run = "bash scripts/check-home.sh"
+run = "bash scripts/check-home.sh && node scripts/antigravity-skills.mjs --check"
 
 [tasks."repair:cursor"]
 description = "Repair ~/.cursor/skills links from ~/.agents/skills"
@@ -45,16 +45,16 @@ description = "Repair ~/.pi/agent/skills links from ~/.agents/skills"
 run = 'node scripts/sync-skills.js --target="$HOME/.pi/agent/skills"'
 
 [tasks."repair:antigravity"]
-description = "Repair ~/.gemini/config/skills links from ~/.agents/skills"
-run = 'node scripts/sync-skills.js --target="$HOME/.gemini/config/skills"'
+description = "Register canonical Antigravity skill paths"
+run = 'node scripts/antigravity-skills.mjs'
 
 [tasks."repair:pi:prune"]
 description = "Repair Pi skill links and remove stale managed links"
 run = 'node scripts/sync-skills.js --target="$HOME/.pi/agent/skills" --prune'
 
 [tasks."repair:antigravity:prune"]
-description = "Repair Antigravity skill links and remove stale managed links"
-run = 'node scripts/sync-skills.js --target="$HOME/.gemini/config/skills" --prune'
+description = "Refresh Antigravity discovery and remove stale managed links"
+run = 'node scripts/antigravity-skills.mjs'
 
 [tasks."repair:cursor:prune"]
 description = "Repair Cursor skill links and remove stale managed links"

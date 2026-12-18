@@ -279,9 +279,13 @@ scripts/link-skills.sh
 
 Do not manage authored skills with `npx skills` or add them to `.agents/.skill-lock.json`. For Callum’s other machines, use the pinned replica setup above. Public consumers can use the install instructions in [callumflack/skills](https://github.com/callumflack/skills).
 
+## Antigravity skill discovery
+
+Bootstrap and `mise run repair:antigravity` derive `~/.gemini/config/skills.json` from active registry entries. The manifest contains only canonical directory paths. T3 links this file into its own profile. Same-name links under `~/.gemini/config/skills/` take precedence and can trigger an ACP read denial, so the adapter removes registry links there. It preserves unrelated entries. `mise run runtime:check` checks for drift. After changing discovery, start a fresh T3 session and verify a slash command reads its source file.
+
 ## Repair links
 
-Normal installs and the authored-skills linker create the required links. Repair a runtime when it has missing or stale entries. After installing external skills, run `repair:pi` (its shared-directory discovery respects the registry’s ignore rules) and `repair:antigravity` (to populate `~/.gemini/config/skills`).
+Normal installs and the authored-skills linker create the required links. Repair a runtime when it has missing or stale entries. After installing external skills, run `repair:pi` (its shared-directory discovery respects the registry’s ignore rules) and `repair:antigravity` (to refresh `~/.gemini/config/skills.json`).
 
 ```sh
 mise run repair:cursor
@@ -291,7 +295,7 @@ mise run repair:pi
 mise run repair:antigravity
 ```
 
-These commands leave unrelated entries, including Pi-only skills, alone. The `repair:*:prune` variants also remove stale links previously managed from `~/.agents/skills`.
+These commands leave unrelated entries, including Pi-only skills, alone. Antigravity always reconciles managed links. The other `repair:*:prune` variants also remove stale links previously managed from `~/.agents/skills`.
 
 ## Design rule
 

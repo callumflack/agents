@@ -17,7 +17,7 @@ const payload = join(root, ".agents");
 const claudePstackRule = join(homedir(), ".claude/rules/pstack-models.md");
 const registry = join(agentsHome, "skills");
 const shelf = join(agentsHome, "shelf");
-const targets = [".codex/skills", ".claude/skills", ".cursor/skills", ".pi/agent/skills", ".gemini/config/skills"].map((path) => join(homedir(), path));
+const targets = [".codex/skills", ".claude/skills", ".cursor/skills", ".pi/agent/skills"].map((path) => join(homedir(), path));
 const lockPath = join(root, ".agents", ".skill-lock.json");
 const shelfManifestPath = join(root, ".agents", ".skill-shelf.json");
 const lock = readFileSync(lockPath);
@@ -73,7 +73,8 @@ if (stat(claudePstackRule) && (!stat(claudePstackRule).isSymbolicLink() || readl
 if (stat(source)) cleanSource();
 run(process.execPath, ["scripts/install-skills-from-lock.js", "--preflight"]);
 if (stat(shelf) && !stat(shelf).isDirectory()) throw setupError(`preserving conflicting cold-shelf directory: ${shelf}`);
-for (const target of targets) {
+const legacySkills = join(homedir(), ".gemini/config/skills");
+for (const target of [...targets, legacySkills]) {
   if (stat(target) && !stat(target).isDirectory()) throw setupError(`preserving conflicting runtime directory: ${target}`);
 }
 if (!checkOnly && !stat(source)) run("mise", ["bootstrap", "repos", "apply"]);
@@ -108,7 +109,7 @@ const registryPath = join(payload, "skills");
 const registeredNames = stat(registryPath) ? readdirSync(registryPath, { withFileTypes: true })
   .filter((entry) => entry.isDirectory() || entry.isSymbolicLink()).map((entry) => entry.name) : [];
 const linkedNames = [...new Set([...names, ...registeredNames])];
-for (const target of targets) {
+for (const target of [...targets, legacySkills]) {
   for (const name of linkedNames) {
     const path = join(target, name);
     if (stat(path) && (!stat(path).isSymbolicLink() || resolve(dirname(path), readlinkSync(path)) !== join(registry, name))) {
@@ -125,9 +126,7 @@ if (!checkOnly) {
   run(process.execPath, ["scripts/install-skills-from-lock.js", "--apply"]);
   run("bash", ["scripts/link-home.sh"]);
   run("bash", [join(source, "scripts", "link-skills.sh")]);
-  // Retain explicit Pi and Antigravity syncs as idempotent compatibility steps.
   run(process.execPath, ["scripts/sync-skills.js", `--target=${targets[3]}`]);
-  run(process.execPath, ["scripts/sync-skills.js", `--target=${targets[4]}`]);
 }
 run(process.execPath, ["scripts/install-skills-from-lock.js", "--check"]);
 run(process.execPath, ["scripts/check-skill-manifest.js"]);
