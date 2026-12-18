@@ -61,10 +61,13 @@ changes the result.
   handoff. Keep that obligation open while the override remains active;
   completing source work or assigning the feature does not transfer it.
 - Default finish is local. Finish authorized delivery steps before returning;
-  use the applicable delivery rules in the task-specific guidance.
-  External publication, sending, commitments, or irreversible changes require
-  authority matching that effect. Preparing reviewable work within the request
-  should happen before asking for its final approval.
+  use the applicable delivery rules in the task-specific guidance. When a
+  repository's own instructions define a trigger word (e.g. `save` → commit
+  and push), treat that trigger as full delivery authority and execute it
+  without asking whether to stay local. External publication, sending,
+  commitments, or irreversible changes require authority matching that effect.
+  Preparing reviewable work within the request should happen before asking for
+  its final approval.
 - Before posting, replying, or DMing in Slack, show Callum the exact message
   and destination, including the channel or DM recipient and any thread. Ask
   “Send this exact message?” and wait for an explicit yes to sending. If
