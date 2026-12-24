@@ -4,8 +4,16 @@ This repo owns global agent configuration, external skill install records,
 and linking scripts. Callum-authored skill sources normally live in
 `~/Repos/callumflack/skills`.
 
-The global instruction body is `.agents/AGENTS.md`. After editing it, run
-`mise run bootstrap` to regenerate Cursor's instruction copy.
+## Global instructions
+
+Keep cross-cutting preferences in `.agents/AGENTS.md` and task-specific
+procedures at their owner. Compare proposed edits with actual work and the
+needs of every affected agent. Preserve useful constraints and explain any
+removal or change of authority. Shortness alone does not establish quality.
+
+After editing, run `mise run bootstrap` and `mise run runtime:check` here.
+Codex, Claude, Pi and Antigravity use symlinks. Cursor needs the regenerated
+copy.
 
 ## Skill management
 
