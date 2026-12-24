@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+mise run skills:check
+mise run runtime:check

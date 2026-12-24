@@ -1,5 +1,9 @@
 # Worklog
 
+## 2026-12-24 — Homebase CLI
+
+- Callum requested published guidance for using Homebase's four hb commands. Keep installations without Homebase working, preserve repository authority and regenerate the runtime adapters.
+
 ## 2026-12-14 — Adapted test-audit refresh
 
 - **Decision:** Accept upstream’s revised authoring, retention and campaign guidance while rebasing only the existing portable references and repository-authority adaptation. Preserve cold-shelf placements, the software-factory review hold and Stately provider ownership. Verify exact restore and repeated clean setup before delivery.
