@@ -151,13 +151,9 @@ debugging, and already-owned material; honor discussion-only and read-only work.
   as raw code blocks). Build a self-contained HTML file with inline base64
   images, check it with `html_preview`, and present it via `html_render` (when
   exposed) or `open <file>.html`.
-- For work in a Homebase checkout, use `hb context <path>` to locate the
-  owner and read the applicable instructions. Use `hb status <repos...>`
-  for local changes, `hb check <path> --plan` to inspect the owner's check
-  before running `hb check <path>`, and `hb delivery <repo>` for remote
-  evidence when relevant. Check the exact outcome the task needs. If hb is
-  unavailable or the path is outside Homebase, use the local instructions
-  and repository tools directly.
+- For Homebase work, start with `hb context <path>` and follow the listed
+  instructions. Elsewhere or without `hb`, use the repository’s own
+  instructions and tools directly.
 - For global skill or plugin maintenance, read
   `~/Repos/callumflack/agents/README.md`.
 
